@@ -32,6 +32,18 @@ const imagenAbs = Astro.site ? new URL(imagen, Astro.site) : undefined;
     <meta name="theme-color" content="#EEEBE4" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 
+    <!-- Movimiento: .js activa los estados ocultos antes del primer pintado.
+         Si revelar() no arranca en 2.5 s (marca html.mov), se quita .js y todo se ve. -->
+    <script is:inline>
+      (function () {
+        var h = document.documentElement;
+        h.classList.add('js');
+        setTimeout(function () {
+          if (!h.classList.contains('mov')) h.classList.remove('js');
+        }, 2500);
+      })();
+    </script>
+
     <!-- Open Graph -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="es_MX" />

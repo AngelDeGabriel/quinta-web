@@ -16,8 +16,8 @@ const [fotoA, fotoB] = lugar.fotos;
   <div class="wrap reticula">
     <div class="ola__texto">
       <h2 class="big rv" id="titulo-lugar">{lugar.titulo}</h2>
-      <ul class="datos rv">
-        {lugar.datos.map((d) => <li>{d}</li>)}
+      <ul class="datos">
+        {lugar.datos.map((d, i) => <li class="rv" style={`--i:${i}`}>{d}</li>)}
       </ul>
     </div>
 

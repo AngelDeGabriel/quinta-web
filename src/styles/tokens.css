@@ -26,9 +26,10 @@
 
   /* Movimiento: curva única del sitio (200–800 ms) */
   --ease: cubic-bezier(.22, 1, .36, 1);
-  --dur-corta: 200ms;
-  --dur-media: 450ms;
-  --dur-larga: 800ms;
+  --dur-corta: 250ms;
+  --dur-media: 500ms;
+  --dur-larga: 700ms;
+  --escalon: 90ms; /* retraso entre elementos hermanos (--i) */
 
   /* Espacios */
   --esp-1: .25rem;
