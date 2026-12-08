@@ -1,0 +1,62 @@
+---
+/** 5 · Sobre la quinta. Párrafo .mf#mf listo para A8; columnas .cols con .rv. */
+import Foto from './Foto.astro';
+import { nosotros } from '../data/sitio';
+
+const [cuidamos, trabajamos] = nosotros.columnas;
+---
+
+<section class="sec" id="nosotros" aria-labelledby="titulo-nosotros">
+  <div class="wrap">
+    <h2 class="sr-only" id="titulo-nosotros">Sobre la quinta</h2>
+    <p class="mf" id="mf">{nosotros.parrafo}</p>
+
+    <div class="cols reticula">
+      <Foto dato={nosotros.foto} class="rv" id="mfFoto" sizes="(max-width: 820px) 100vw, 33vw" />
+      <div class="rv">
+        <h3>{cuidamos.titulo}</h3>
+        <p>{cuidamos.texto}</p>
+      </div>
+      <div class="rv">
+        <h3>{trabajamos.titulo}</h3>
+        <p>{trabajamos.texto} <a href="#ubicacion">Agendar una visita</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .mf {
+    font: 400 clamp(2rem, 4.4vw, 4.25rem)/1.1 var(--serif);
+    margin: 0;
+    max-width: 30ch;
+    text-wrap: pretty;
+  }
+
+  .cols { margin-top: clamp(3rem, 7vw, 6rem); row-gap: var(--esp-6); }
+  .cols > div {
+    border-top: 1px solid var(--linea);
+    padding-top: var(--esp-3);
+    font-size: .9375rem;
+  }
+  .cols h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font: 500 1rem/1.4 var(--sans);
+    margin-bottom: 6px;
+  }
+  .cols h3::before {
+    content: '';
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--foco);
+  }
+  .cols p { margin: 0; color: var(--gris); max-width: 34ch; }
+  .cols a { color: var(--selva); font-weight: 500; }
+
+  @media (min-width: 820px) {
+    .cols > :global(*) { grid-column: span 4; }
+  }
+</style>

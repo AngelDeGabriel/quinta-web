@@ -1,12 +1,27 @@
 ---
 import Base from '../layouts/Base.astro';
+import Nav from '../components/Nav.astro';
+import Hero from '../components/Hero.astro';
+import BandaLugar from '../components/BandaLugar.astro';
+import Marco from '../components/Marco.astro';
+import Nosotros from '../components/Nosotros.astro';
 import BotonWhatsApp from '../components/BotonWhatsApp.astro';
-import { seo, nombre } from '../data/sitio';
+import { seo } from '../data/sitio';
 ---
 
 <Base titulo={seo.titulo} descripcion={seo.descripcion}>
-  <main class="wrap sec">
-    <h1>{nombre}</h1>
-    <BotonWhatsApp />
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <!-- 0 · Entrada: la cortina ondulada (#intro) se monta aquí en la rama anim/cortina-entrada -->
+
+  <Nav />
+
+  <main id="contenido">
+    <Hero />
+    <BandaLugar />
+    <Marco />
+    <Nosotros />
   </main>
+
+  <BotonWhatsApp flotante />
 </Base>

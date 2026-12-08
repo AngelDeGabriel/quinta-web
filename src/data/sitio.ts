@@ -97,7 +97,7 @@ export const lugar = {
 export const marco = {
   titulo: 'Un lugar para celebrar juntos',
   video: {
-    texto: 'Video resumen de una boda, 8–12 s sin audio (en celular, foto de respaldo)',
+    texto: 'Resumen de una boda, 8–12 s sin audio (en celular, foto de respaldo)',
     aspecto: '16/9',
   } satisfies FotoDato,
   lema: 'De la ceremonia en el jardín al último baile en la pista.',
