@@ -1,0 +1,117 @@
+---
+/**
+ * Foto · muestra la imagen optimizada (astro:assets) si se le pasa una;
+ * si no, un recuadro punteado con el aspecto correcto que dice qué foto va.
+ *
+ * Uso:
+ *   <Foto dato={{ texto: 'Novios en el jardín', aspecto: '4/5' }} />
+ *   <Foto dato={{ texto: '…', aspecto: '4/5', imagen: novios }} alt="…" />
+ *
+ * La clase .ph se conserva porque las animaciones del Lab la usan.
+ */
+import { Image } from 'astro:assets';
+import type { FotoDato } from '../data/sitio';
+
+interface Props {
+  dato: FotoDato;
+  /** Texto alternativo de la foto real. Por omisión, el texto del dato. */
+  alt?: string;
+  /** "Foto" o "Video" en el recuadro de espera. */
+  tipo?: 'Foto' | 'Video';
+  /** Llena a su contenedor (posición absoluta) en lugar de usar su aspecto. */
+  relleno?: boolean;
+  /** Solo decorativa: se oculta a lectores de pantalla. */
+  decorativa?: boolean;
+  /** Primera pantalla: carga inmediata en lugar de lazy. */
+  prioridad?: boolean;
+  /** Anchos para srcset y el atributo sizes de la imagen real. */
+  anchos?: number[];
+  sizes?: string;
+  class?: string;
+  style?: string;
+  [atributo: string]: unknown;
+}
+
+const {
+  dato,
+  alt,
+  tipo = 'Foto',
+  relleno = false,
+  decorativa = false,
+  prioridad = false,
+  anchos = [400, 800, 1200],
+  sizes = '(max-width: 820px) 100vw, 50vw',
+  class: clase,
+  style = '',
+  ...resto
+} = Astro.props;
+
+const { texto, aspecto, imagen } = dato;
+const etiqueta = `${tipo} ${aspecto.replace('/', ':')} · ${texto}`;
+const estilo = [relleno ? '' : `aspect-ratio:${aspecto}`, style].filter(Boolean).join(';');
+const widths = imagen ? anchos.filter((w) => w < imagen.width).concat(imagen.width) : [];
+
+// Accesibilidad: real → su alt; recuadro → "foto pendiente"; decorativa → oculta.
+const a11y: astroHTML.JSX.HTMLAttributes = decorativa
+  ? { 'aria-hidden': 'true' }
+  : imagen
+    ? {}
+    : { role: 'img', 'aria-label': `${tipo} pendiente: ${texto}` };
+---
+
+<div
+  class:list={['ph', 'foto', { 'foto--relleno': relleno, 'foto--espera': !imagen }, clase]}
+  style={estilo || undefined}
+  {...a11y}
+  {...resto}
+>
+  {
+    imagen ? (
+      <Image
+        src={imagen}
+        alt={decorativa ? '' : (alt ?? texto)}
+        widths={widths}
+        sizes={sizes}
+        loading={prioridad ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={prioridad ? 'high' : undefined}
+      />
+    ) : (
+      <span class="foto__texto" aria-hidden="true">{etiqueta}</span>
+    )
+  }
+</div>
+
+<style>
+  .foto {
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--radio);
+  }
+  .foto--relleno {
+    position: absolute;
+    inset: 0;
+  }
+  .foto :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Recuadro de espera: borde punteado y texto con qué foto va */
+  .foto--espera {
+    display: grid;
+    place-items: center;
+    padding: var(--esp-3);
+    border: 1.5px dashed color-mix(in srgb, currentColor 50%, transparent);
+    background: color-mix(in srgb, currentColor 6%, transparent);
+  }
+  .foto__texto {
+    font: 500 .8125rem/1.35 var(--sans);
+    text-align: center;
+    max-width: 30ch;
+    text-wrap: balance;
+  }
+</style>

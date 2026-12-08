@@ -1,0 +1,106 @@
+---
+/**
+ * 4 · Marco → monograma. En esta rama: recuadro 16:9 quieto entre dos corchetes.
+ * Listo para A7: .pin, #mTit, .fr#fr, .media#media, .br (l/r/oro), .mono, #mLema,
+ * .scat.atras#scatA y .scat.frente#scat (16 fotos, ocultas hasta A7), .galt.
+ */
+import Foto from './Foto.astro';
+import { marco, galeria, nombre, monograma } from '../data/sitio';
+
+/* Posición de cada foto dispersa para A7: [izquierda %, ancho vw] (de la demo) */
+const posFrente = [[4, 19], [73, 18], [14, 15], [80, 16], [2, 17], [70, 20], [18, 16], [76, 15], [6, 18], [72, 17]];
+const posAtras = [[36, 11], [54, 12], [28, 10], [58, 11], [42, 12], [30, 10]];
+const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
+---
+
+<section class="marco" id="marco" aria-labelledby="mTit">
+  <div class="pin">
+    <h2 id="mTit" class="rv">{marco.titulo}</h2>
+
+    <div class="scat atras" id="scatA" aria-hidden="true" hidden>
+      {galeria.atras.map((f, i) => <Foto dato={f} decorativa style={estilo(posAtras[i])} sizes="12vw" />)}
+    </div>
+
+    <div class="fr" id="fr">
+      <div class="media" id="media">
+        <Foto dato={marco.video} tipo="Video" relleno />
+      </div>
+      <i class="br l" aria-hidden="true"></i>
+      <i class="br r" aria-hidden="true"></i>
+      <i class="br l oro" aria-hidden="true"></i>
+      <i class="br r oro" aria-hidden="true"></i>
+      <div class="mono" aria-hidden="true" hidden><b>{monograma}</b><small>{nombre}</small></div>
+    </div>
+
+    <p class="lema" id="mLema">{marco.lema}</p>
+
+    <div class="scat frente" id="scat" aria-hidden="true" hidden>
+      {galeria.frente.map((f, i) => <Foto dato={f} decorativa style={estilo(posFrente[i])} sizes="20vw" />)}
+    </div>
+
+    <p class="galt">
+      Galería<sup>fiestas de ejemplo</sup>
+      <a href="#eventos">Ver todas las fiestas</a>
+    </p>
+  </div>
+</section>
+
+<style>
+  .marco { padding-block: var(--sec); }
+  .pin {
+    display: grid;
+    justify-items: center;
+    gap: var(--esp-6);
+    padding-inline: var(--margen);
+  }
+  h2 { text-align: center; margin: 0; }
+
+  /* Marco 16:9 entre dos corchetes, quieto */
+  .fr {
+    --br: clamp(26px, 3.4vw, 46px);
+    position: relative;
+    width: min(calc(100% - var(--br) * 2.6), 820px);
+    aspect-ratio: 16 / 9;
+    margin-block: var(--esp-4);
+  }
+  .media { position: absolute; inset: 0; }
+  .br {
+    position: absolute;
+    top: -7%;
+    height: 114%;
+    width: var(--br);
+    border: clamp(9px, 1.2vw, 15px) solid var(--selva);
+  }
+  .br.l { left: calc(var(--br) * -1.15); border-right: 0; }
+  .br.r { right: calc(var(--br) * -1.15); border-left: 0; }
+  .br.oro { border-color: var(--foco); clip-path: inset(0 0 100% 0); }
+
+  .lema {
+    margin: 0;
+    font-size: .9375rem;
+    color: var(--gris);
+    text-align: center;
+  }
+
+  .galt {
+    justify-self: stretch;
+    max-width: var(--contenedor);
+    width: 100%;
+    margin: var(--esp-6) auto 0;
+    font: 400 clamp(2.75rem, 7vw, 6.875rem)/.9 var(--serif);
+  }
+  .galt sup {
+    font: 500 .8125rem var(--sans);
+    vertical-align: top;
+    margin-left: 6px;
+    color: var(--gris);
+  }
+  .galt a {
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    min-height: var(--toque);
+    margin-top: var(--esp-2);
+    font: 500 .9375rem var(--sans);
+  }
+</style>

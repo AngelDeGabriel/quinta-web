@@ -1,0 +1,70 @@
+---
+/**
+ * 8 · Espacios. Lista con miniatura 4:5 en cada renglón.
+ * Listo para A11: .lista#lista > li > .fila[data-i] (.mini, .nom, .inf) y #flot (oculto).
+ */
+import Foto from './Foto.astro';
+import { espacios } from '../data/sitio';
+---
+
+<section class="sec" id="espacios" aria-labelledby="titulo-espacios">
+  <div class="wrap">
+    <h2 class="rv" id="titulo-espacios">Los espacios</h2>
+
+    <ul class="lista" id="lista">
+      {
+        espacios.map((e, i) => (
+          <li>
+            <div class="fila" data-i={i}>
+              <Foto dato={e.foto} class="mini" sizes="96px" anchos={[200]} />
+              <h3 class="nom">{e.nombre}</h3>
+              <p class="inf">
+                {e.detalle}
+                {e.capacidad && <span class="cap">{e.capacidad}</span>}
+              </p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<!-- Foto que sigue al cursor (A11): se activa en la rama anim/espacios-foto -->
+<div id="flot" aria-hidden="true" hidden>
+  {espacios.map((e) => <Foto dato={e.foto} decorativa relleno sizes="200px" anchos={[400]} />)}
+</div>
+
+<style>
+  .lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--linea);
+  }
+  .lista li { border-bottom: 1px solid var(--linea); max-width: none; }
+
+  .fila {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: 6px var(--esp-4);
+    padding: var(--esp-4) 4px;
+  }
+  .fila :global(.mini) { grid-row: span 2; width: 72px; }
+  .fila :global(.mini .foto__texto) { font-size: .625rem; }
+  .nom { font: 400 clamp(1.875rem, 4.2vw, 3.5rem)/1.05 var(--serif); align-self: end; }
+  .inf { margin: 0; font-size: .9375rem; color: var(--gris); align-self: start; }
+  .cap { display: block; color: var(--selva); font-weight: 500; }
+
+  @media (min-width: 820px) {
+    .fila {
+      grid-template-columns: 96px minmax(0, 1fr) minmax(0, 18rem);
+      gap: var(--esp-5);
+      padding: var(--esp-5) 4px;
+    }
+    .fila :global(.mini) { grid-row: auto; width: 96px; }
+    .nom, .inf { align-self: center; }
+    .inf { text-align: right; }
+  }
+</style>

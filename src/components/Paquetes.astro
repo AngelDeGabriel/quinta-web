@@ -1,0 +1,113 @@
+---
+/**
+ * 7 · Paquetes. 3 niveles; "Celebración" destacado. Cada botón manda el paquete en el mensaje.
+ * Listo para A10: .paq#paq > .pq (escalera de 70 px × número).
+ */
+import Foto from './Foto.astro';
+import BotonWhatsApp from './BotonWhatsApp.astro';
+import { paquetes } from '../data/sitio';
+import { precio } from '../lib/whatsapp';
+---
+
+<section class="sec" id="paquetes" aria-labelledby="titulo-paquetes">
+  <div class="wrap">
+    <h2 class="rv" id="titulo-paquetes">Paquetes</h2>
+    <p class="intro">Elijan un paquete; en el mensaje de WhatsApp nos dicen la fecha, el tipo de evento y cuántos invitados esperan.</p>
+
+    <div class="paq reticula" id="paq">
+      {
+        paquetes.map((p, i) => (
+          <article class:list={['pq', { destacado: p.destacado }]} aria-labelledby={`pq-${i}`}>
+            <div class="pq__cabeza">
+              <h3 id={`pq-${i}`}>{p.nombre}</h3>
+              {p.destacado && <span class="etiqueta">Recomendado</span>}
+            </div>
+            <p class="pq__resumen">{p.resumen}</p>
+            <Foto dato={p.foto} sizes="(max-width: 820px) 100vw, 33vw" />
+            <ul class="pq__lista">
+              {p.incluye.map((x) => <li>{x}</li>)}
+            </ul>
+            <p class="pq__precio">
+              <span class="desde">desde</span> {precio(p.desde)}
+              <span class="ejemplo">precio de ejemplo</span>
+            </p>
+            <BotonWhatsApp
+              texto={`Consultar paquete ${p.nombre}`}
+              paquete={p.nombre}
+              variante={p.destacado ? 'foco' : 'selva'}
+              class="pq__boton"
+            />
+          </article>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .intro { color: var(--gris); margin-bottom: var(--esp-6); }
+
+  .paq { row-gap: var(--gutter); align-items: stretch; }
+
+  .pq {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+    padding: var(--esp-5);
+    border-radius: var(--radio);
+    background: var(--papel);
+    color: var(--selva);
+  }
+  .pq.destacado {
+    background: var(--selva);
+    color: var(--cal);
+    box-shadow: 0 0 0 2px var(--foco);
+  }
+  .pq.destacado .etiqueta { color: var(--foco); }
+
+  .pq__cabeza { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-3); }
+  h3 { font-size: 2rem; }
+  .pq__resumen { margin: 0; font-size: .9375rem; }
+
+  .pq__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: .9375rem;
+  }
+  .pq__lista li {
+    display: flex;
+    gap: 10px;
+    padding: 6px 0;
+    border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  }
+  .pq__lista li::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    margin-top: .6em;
+    border-radius: 50%;
+    background: var(--foco);
+    flex: none;
+  }
+
+  .pq__precio {
+    margin: auto 0 0;
+    padding-top: var(--esp-3);
+    font: 400 2.25rem/1 var(--serif);
+  }
+  .desde { font: 500 .875rem var(--sans); }
+  .ejemplo {
+    display: block;
+    margin-top: 6px;
+    font: 500 .75rem/1.2 var(--sans);
+    letter-spacing: .06em;
+    text-transform: uppercase;
+    opacity: .85;
+  }
+  .pq :global(.pq__boton) { width: 100%; }
+
+  @media (min-width: 820px) {
+    .pq { grid-column: span 4; }
+  }
+</style>

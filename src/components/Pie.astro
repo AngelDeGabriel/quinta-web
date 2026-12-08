@@ -1,0 +1,103 @@
+---
+/**
+ * 12 · Pie (#fecha): cierre con la acción. Sello, nombre gigante y banda dorada quietos.
+ * Listo para A12: .sello, .gigante#gig (letras con --i), .banda > #banda (texto duplicado).
+ */
+import BotonWhatsApp from './BotonWhatsApp.astro';
+import { pie, nombre, monograma, aviso, ciudad } from '../data/sitio';
+import { telefonoVisible } from '../lib/whatsapp';
+
+const letras = [...pie.gigante];
+const banda = ['Consultar fecha', `WhatsApp ${telefonoVisible()}`, 'Bodas', 'XV años'];
+---
+
+<footer id="fecha">
+  <div class="wrap cierre">
+    <h2>{pie.titulo}</h2>
+    <p>{pie.texto}</p>
+    <BotonWhatsApp texto="Consultar disponibilidad" />
+
+    <svg class="sello" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+      <defs>
+        <path id="circ" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"></path>
+      </defs>
+      <text class="sello__aro"><textPath href="#circ">{pie.sello}</textPath></text>
+      <text class="sello__mono" x="50" y="59" text-anchor="middle">{monograma}</text>
+    </svg>
+  </div>
+
+  <p class="gigante" id="gig" aria-hidden="true">
+    {letras.map((c, i) => <span style={`--i:${i}`}>{c === ' ' ? ' ' : c}</span>)}
+  </p>
+
+  <div class="banda" aria-hidden="true">
+    <div id="banda">
+      {[...banda, ...banda].map((t) => <span>{t}</span>)}
+    </div>
+  </div>
+
+  <div class="pie wrap">
+    <p class="aviso">{aviso}</p>
+    <p>{nombre} · {ciudad}</p>
+  </div>
+</footer>
+
+<style>
+  .cierre {
+    position: relative;
+    padding-top: var(--sec);
+    padding-bottom: var(--esp-7);
+  }
+  h2 { max-width: 14ch; font-size: clamp(2.75rem, 7vw, 6rem); }
+  .cierre > p { color: var(--gris-claro); margin-bottom: var(--esp-6); }
+
+  .sello {
+    display: none;
+    position: absolute;
+    right: var(--margen);
+    top: var(--sec);
+    width: clamp(110px, 12vw, 160px);
+    aspect-ratio: 1;
+  }
+  .sello__aro { font: 500 10.5px var(--sans); letter-spacing: .12em; fill: var(--foco); }
+  .sello__mono { font: 400 26px var(--serif); fill: var(--foco); }
+
+  .gigante {
+    max-width: none;
+    margin: 0;
+    padding: .06em var(--margen) .1em;
+    font: 400 clamp(3.75rem, 13.5vw, 16.25rem)/.85 var(--serif);
+    letter-spacing: -.03em;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .gigante span { display: inline-block; }
+
+  .banda {
+    overflow: hidden;
+    padding: 14px 0;
+    background: var(--foco);
+    color: var(--noche);
+    font: 400 clamp(1.375rem, 2.6vw, 2.125rem)/1 var(--serif);
+  }
+  #banda { display: flex; width: max-content; }
+  #banda span { padding-right: 48px; white-space: nowrap; }
+  #banda span::after { content: '·'; padding-left: 48px; }
+
+  .pie {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--esp-2) var(--esp-5);
+    padding-top: var(--esp-6);
+    padding-bottom: calc(var(--esp-8) + 24px); /* espacio para el botón flotante */
+    font-size: .875rem;
+    color: var(--gris-claro);
+  }
+  .pie p { margin: 0; }
+  .aviso { color: var(--cal); font-weight: 500; }
+
+  @media (min-width: 820px) {
+    .sello { display: block; }
+  }
+</style>

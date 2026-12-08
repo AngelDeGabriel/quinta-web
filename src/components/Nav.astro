@@ -1,0 +1,171 @@
+---
+/** 1 · Menú fijo: monograma, enlaces y "Consultar fecha". En celular, panel desplegable. */
+import { nombre, monograma, menu } from '../data/sitio';
+import { enlaceWhatsApp } from '../lib/whatsapp';
+---
+
+<nav class="nav" id="nav" aria-label="Principal">
+  <div class="nav__barra wrap">
+    <a class="nav__marca" href="#inicio">
+      <span class="nav__mono" aria-hidden="true">{monograma}</span>
+      <span class="nav__nombre">{nombre}</span>
+    </a>
+
+    <div class="nav__panel" id="menu-panel">
+      <ul class="nav__enlaces">
+        {menu.map((m) => <li><a href={m.href}>{m.texto}</a></li>)}
+      </ul>
+    </div>
+
+    <div class="nav__acciones">
+      <a class="btn btn--foco nav__cta" href={enlaceWhatsApp()} target="_blank" rel="noopener" data-wa>
+        Consultar fecha<span class="sr-only"> por WhatsApp (se abre en otra pestaña)</span>
+      </a>
+      <button
+        class="nav__boton"
+        id="menu-boton"
+        type="button"
+        aria-expanded="false"
+        aria-controls="menu-panel"
+      >
+        <span class="sr-only">Menú</span>
+        <span class="nav__icono" aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<script>
+  const nav = document.getElementById('nav')!;
+  const boton = document.getElementById('menu-boton')!;
+  const panel = document.getElementById('menu-panel')!;
+
+  const abrir = (si: boolean) => {
+    boton.setAttribute('aria-expanded', String(si));
+    nav.classList.toggle('abierto', si);
+  };
+
+  boton.addEventListener('click', () => abrir(boton.getAttribute('aria-expanded') !== 'true'));
+
+  // Esc cierra y regresa el foco al botón
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && nav.classList.contains('abierto')) {
+      abrir(false);
+      boton.focus();
+    }
+  });
+
+  // Elegir un enlace cierra el panel
+  panel.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a')) abrir(false);
+  });
+
+  // Al pasar a escritorio se cierra
+  matchMedia('(min-width: 820px)').addEventListener('change', (e) => e.matches && abrir(false));
+
+  // Sombra al bajar (sin animación)
+  const sombra = () => nav.classList.toggle('con-sombra', scrollY > 8);
+  addEventListener('scroll', sombra, { passive: true });
+  sombra();
+</script>
+
+<style>
+  .nav {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    background: var(--cal);
+    transition: box-shadow var(--dur-corta) ease-out;
+  }
+  .nav.con-sombra { box-shadow: 0 8px 24px -16px #111914a6; }
+
+  .nav__barra {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+    height: var(--nav-alto);
+  }
+
+  .nav__marca {
+    display: inline-flex;
+    gap: 12px;
+    min-height: var(--toque);
+    min-width: var(--toque);
+    align-items: center;
+    text-decoration: none;
+  }
+  .nav__mono {
+    font: 400 2.25rem/1 var(--serif);
+    color: var(--foco);
+    letter-spacing: .01em;
+  }
+  .nav__nombre { font: 400 1.25rem/1 var(--serif); }
+
+  .nav__enlaces { list-style: none; margin: 0; padding: 0; }
+  .nav__enlaces a {
+    display: flex;
+    align-items: center;
+    min-height: var(--toque);
+    text-decoration: none;
+    font-size: .9375rem;
+  }
+  .nav__enlaces a:hover { text-decoration: underline; }
+
+  .nav__acciones { display: flex; align-items: center; gap: var(--esp-2); }
+
+  .nav__boton {
+    display: grid;
+    place-items: center;
+    width: var(--toque);
+    height: var(--toque);
+    padding: 0;
+    border: 1px solid var(--linea);
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+  }
+  .nav__icono,
+  .nav__icono::before {
+    display: block;
+    width: 18px;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform var(--dur-corta) var(--ease);
+  }
+  .nav__icono { position: relative; transform: translateY(-3px); }
+  .nav__icono::before { content: ''; position: absolute; top: 6px; }
+  .abierto .nav__icono { transform: rotate(45deg); }
+  .abierto .nav__icono::before { transform: translateY(-6px) rotate(-90deg); }
+
+  /* Celular: panel desplegable debajo de la barra */
+  @media (max-width: 819.98px) {
+    .nav__nombre { display: none; }
+    .nav__cta { padding: 0 16px; font-size: .875rem; }
+    .nav__panel {
+      display: none;
+      position: absolute;
+      inset: var(--nav-alto) 0 auto;
+      background: var(--cal);
+      border-top: 1px solid var(--linea);
+      box-shadow: 0 16px 24px -16px #111914a6;
+      padding: var(--esp-2) var(--margen) var(--esp-5);
+    }
+    .abierto .nav__panel { display: block; }
+    .nav__enlaces a {
+      min-height: 52px;
+      font: 400 1.75rem/1 var(--serif);
+      border-bottom: 1px solid var(--linea);
+    }
+  }
+
+  /* Escritorio: enlaces en línea, sin botón de menú */
+  @media (min-width: 820px) {
+    .nav__boton { display: none; }
+    .nav__enlaces { display: flex; gap: var(--esp-5); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .nav, .nav__icono, .nav__icono::before { transition: none; }
+  }
+</style>
