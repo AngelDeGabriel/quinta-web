@@ -1,0 +1,49 @@
+/* Tokens de marca · Quinta Los Almendros
+   Fuente de verdad: docs/mapa.md (sección 1). */
+
+:root {
+  /* Colores */
+  --cal: #EEEBE4;    /* fondo general */
+  --selva: #1F3326;  /* texto, tarjetas activas */
+  --hoja: #2E5A40;   /* banda verde con ola */
+  --foco: #E3A93C;   /* acento, monograma, banda dorada, botón principal */
+  --noche: #111914;  /* cierre oscuro */
+
+  /* Apoyo (derivados de la marca, con contraste AA sobre Cal) */
+  --gris: #5D665F;        /* texto secundario sobre Cal: 5.0:1 */
+  --gris-claro: #C9CFC8;  /* texto secundario sobre Noche: 11:1 */
+  --papel: #E3DFD5;       /* tarjetas sobre Cal */
+  --tarjeta: #FBFAF6;     /* tarjetas sobre Noche */
+  --linea: #1F332633;     /* divisores sobre Cal */
+
+  /* Tipografía */
+  --serif: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --t-texto: 1rem;
+  --t-chico: .875rem;
+  --t-h2: clamp(2.25rem, 4.6vw, 4rem);
+  --medida: 70ch; /* líneas de texto: 70 caracteres máximo */
+
+  /* Movimiento: curva única del sitio (200–800 ms) */
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  --dur-corta: 200ms;
+  --dur-media: 450ms;
+  --dur-larga: 800ms;
+
+  /* Espacios */
+  --esp-1: .25rem;
+  --esp-2: .5rem;
+  --esp-3: .75rem;
+  --esp-4: 1rem;
+  --esp-5: 1.5rem;
+  --esp-6: 2rem;
+  --esp-7: 3rem;
+  --esp-8: 4rem;
+  --sec: clamp(4rem, 9vw, 8rem);   /* alto de sección */
+  --margen: max(5vw, 16px);        /* margen lateral */
+  --contenedor: 1200px;
+  --gutter: clamp(16px, 2vw, 24px);
+  --nav-alto: 72px;
+  --toque: 44px;                   /* objetivo táctil mínimo */
+  --radio: 4px;
+}

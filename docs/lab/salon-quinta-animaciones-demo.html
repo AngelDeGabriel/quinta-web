@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo quinta de eventos</title>
+<meta name="claude:search" content="Demo de animaciones para la página de una quinta de eventos para bodas y XV años. Cortina ondulada, titular con palabra que rota con desenfoque, rastro de fotos tras el cursor, marco que se cierra y se vuelve logo, galería acordeón, paquetes en escalera, lista con foto flotante y cierre que oscurece la página. Fotos de ejemplo hechas con degradados.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* VOICE: elegante, de noche en jardín; mucho movimiento pero cada uno con motivo.
+   IDEA: la página se comporta como la noche del evento: abre un telón, se encienden luces y el marco se cierra en el monograma.
+   PICTURE: titular gigante con la palabra que cambia + cinta de fotos; fotos de ejemplo con luces desenfocadas.
+   COLOUR and TYPE: propuesta visual aprobada en el Lab (Eventos Web puede ajustarla). Cal #EEEBE4, selva #1F3326, hoja #2E5A40, foco #E3A93C, noche #111914. Instrument Serif + Instrument Sans.
+   LAYOUT: bandas a todo lo ancho, contenido máx. 1240px, secciones fijas (sticky) para lo ligado al scroll. */
+:root{--cal:#EEEBE4;--selva:#1F3326;--hoja:#2E5A40;--foco:#E3A93C;--noche:#111914;--gris:#5d665f;
+  --ease:cubic-bezier(.22,1,.36,1);--serif:"Instrument Serif",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--cal);color:var(--selva);font:16px/1.6 var(--sans);overflow-x:clip}
+body.locked{overflow:hidden}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--foco);outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(5vw,16px)}
+.ph{position:relative;background:var(--g);background-size:cover;overflow:hidden}
+.ph>span{position:absolute;left:12px;bottom:10px;font-size:12px;color:#fff;opacity:.9;text-shadow:0 1px 6px #0008}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 20px;border-radius:999px;background:var(--selva);color:var(--cal);text-decoration:none;font-weight:500;border:0;font-size:15px;cursor:pointer;transition:transform 160ms var(--ease)}
+.btn:active{transform:scale(.97)}
+h2{font:400 clamp(36px,4.6vw,64px)/1.04 var(--serif);margin:0 0 28px;text-wrap:balance}
+.sec{padding:clamp(64px,9vw,130px) 0}
+#repetir{position:fixed;right:16px;bottom:16px;z-index:40;min-height:40px;font-size:13px;background:#1f3326e6}
+.js #repetir{opacity:0;pointer-events:none}
+.on #repetir{opacity:1;pointer-events:auto;transition:opacity 400ms ease-out 2600ms}
+
+/* 1 · Cortina ondulada */
+#intro{position:fixed;inset:0;z-index:50;background:var(--noche);display:grid;place-items:center}
+#intro .logo{color:#fff;font:34px var(--serif);letter-spacing:.04em;animation:pulso 1.4s var(--ease) infinite alternate}
+@keyframes pulso{from{opacity:.35}to{opacity:1}}
+#telon{position:absolute;left:0;right:0;bottom:0;height:120%;transform:translateY(100%)}
+#telon .cuerpo{position:absolute;inset:60px 0 0;background:var(--cal)}
+#telon svg{position:absolute;top:0;left:0;width:200%;height:62px}
+#intro.sube #telon{transform:translateY(0);transition:transform 1000ms var(--ease)}
+#intro.sube #telon svg{transform:translateX(-50%);transition:transform 1000ms linear}
+#intro.fuera{opacity:0;transition:opacity 250ms ease-out;pointer-events:none}
+
+nav{position:absolute;top:0;left:0;right:0;z-index:6;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px max(5vw,16px);font-size:15px}
+nav .marca{font:24px var(--serif);text-decoration:none}
+nav ul{display:flex;gap:22px;list-style:none;margin:0;padding:0}
+nav ul a{text-decoration:none}
+
+/* 2 · Héroe: renglones con máscara + palabra que rota con blur + rastro de fotos */
+.hero{position:relative;min-height:100svh;display:grid;grid-template-rows:1fr auto;padding-top:84px;overflow:hidden}
+.hero .centro{display:grid;grid-template-columns:1fr minmax(0,3fr) 1fr;align-items:center;gap:24px;padding:0 max(5vw,16px)}
+.hero h1{margin:0;font:400 clamp(56px,10.5vw,176px)/.9 var(--serif);letter-spacing:-.02em;text-align:center;position:relative;z-index:2}
+.ln{display:block;overflow:hidden;padding:.04em 0 .08em}
+.ln>i{display:block;font-style:normal}
+.js .ln>i{transform:translateY(108%)}
+.on .ln>i{transform:none;transition:transform 900ms var(--ease) var(--d)}
+.js .ln.ult>i{filter:blur(14px);opacity:0}
+.on .ln.ult>i{filter:blur(0);opacity:1;transition:transform 900ms var(--ease) var(--d),filter 900ms var(--ease) var(--d),opacity 600ms ease-out var(--d)}
+.hero.listo .ln>i,.lite .ln>i{filter:none!important}
+.rot{display:inline-block;transition:opacity 250ms ease-out,filter 250ms ease-out}
+.rot.sale{opacity:0;filter:blur(12px)}
+.rot .le{display:inline-block;white-space:pre;animation:letra 480ms var(--ease) both;animation-delay:calc(var(--k) * 32ms)}
+@keyframes letra{from{opacity:0;filter:blur(10px)}to{opacity:1;filter:blur(0)}}
+.lite .rot,.lite .rot .le{filter:none!important}
+.hero .lado{font-size:15px;max-width:22ch;color:var(--gris);position:relative;z-index:2}
+.hero .lado.der{justify-self:end;text-align:right}
+.js .hero .lado{opacity:0;transform:translateY(14px)}
+.on .hero .lado{opacity:1;transform:none;transition:opacity 600ms var(--ease) var(--d),transform 600ms var(--ease) var(--d)}
+.rastro{position:absolute;width:190px;aspect-ratio:4/3;pointer-events:none;z-index:3;overflow:hidden}
+.rastro .h1c{position:absolute;margin:0;color:var(--cal);font-family:var(--serif);font-weight:400;line-height:.9;letter-spacing:-.02em;text-align:center}
+.rastro .h1c .ln>i{transform:none!important;filter:none!important;opacity:1!important}
+.rastro .le{animation:none!important}
+.cinta{overflow:hidden;margin-top:clamp(24px,4vh,48px)}
+.js .cinta{opacity:0;transform:translateY(60px)}
+.on .cinta{opacity:1;transform:none;transition:opacity 800ms var(--ease) 1300ms,transform 800ms var(--ease) 1300ms}
+.pista{display:flex;width:max-content;animation:corre 40s linear infinite}
+.pista .ph{width:clamp(220px,24vw,360px);aspect-ratio:16/10;flex:none}
+@keyframes corre{to{transform:translateX(-50%)}}
+
+/* 3 · Ola ligada al scroll */
+.ola{position:relative;background:var(--hoja);color:var(--cal);padding:clamp(72px,10vw,140px) 0 clamp(56px,8vw,110px);margin-top:clamp(110px,11vw,160px)}
+.ola .borde{position:absolute;left:0;top:-58px;width:100%;height:60px;overflow:hidden}
+.ola .borde svg{width:200%;height:60px;display:block}
+.ola p.big{font:400 clamp(36px,5.4vw,80px)/1.02 var(--serif);margin:0;max-width:16ch;text-wrap:balance}
+.ola .datos{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:32px;opacity:.9}
+.ola .wrap{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
+.pila{position:relative;height:clamp(320px,36vw,480px)}
+.pila .ph{position:absolute;border-radius:4px;box-shadow:0 30px 50px -30px #000a;transform:translate3d(0,var(--py,0px),0)}
+.pila .a{right:0;top:0;width:60%;aspect-ratio:4/5}
+.pila .b{left:0;bottom:0;width:54%;aspect-ratio:4/3}
+
+/* Títulos: aparecen al entrar */
+.js .rv{opacity:0;transform:translateY(24px);filter:blur(6px)}
+.rv.in{opacity:1;transform:none;filter:blur(0);transition:opacity 700ms var(--ease),transform 700ms var(--ease),filter 700ms var(--ease)}
+.rv.done,.lite .rv{filter:none}
+.mf{font:400 clamp(32px,4.4vw,68px)/1.1 var(--serif);margin:0;max-width:30ch;text-wrap:pretty}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:24px 32px;margin-top:clamp(48px,7vw,96px)}
+.cols>div{border-top:1px solid #1f332633;padding-top:14px;font-size:15px}
+.cols b{display:flex;align-items:center;gap:8px;font-weight:500;margin-bottom:6px}
+.cols b::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--foco)}
+.cols p{margin:0;color:var(--gris);max-width:34ch}
+.cols .ph{aspect-ratio:4/3;border-radius:3px;grid-row:span 1}
+.mf span{opacity:var(--o,.15);transition:opacity 200ms linear}
+
+/* 4 · Marco que se cierra y se vuelve logo + fotos dispersas */
+.marco{height:360vh;position:relative}
+.marco .pin{position:sticky;top:0;height:100vh;overflow:hidden;display:grid;place-items:center}
+.marco h2{position:absolute;top:6vh;left:0;right:0;margin:0;text-align:center;font-size:clamp(34px,4.6vw,72px);line-height:.95;z-index:4}
+.fr{position:relative;z-index:2;width:min(64vw,820px,calc((100vh - 300px) * 1.778));aspect-ratio:16/9;transform:scale(var(--k,1))}
+.fr .media{position:absolute;inset:0;clip-path:inset(0 var(--c,0%) 0 var(--c,0%))}
+.fr .media .ph{position:absolute;inset:0;opacity:0;transition:opacity 500ms ease-out}
+.fr .media .ph.vis{opacity:1}
+.br{position:absolute;top:-7%;height:114%;width:clamp(26px,3.4vw,46px);border:clamp(9px,1.2vw,15px) solid var(--selva);transition:border-color 400ms ease-out}
+.br.l{left:calc(clamp(26px,3.4vw,46px) * -1.15);border-right:0;transform:translateX(var(--t,0px))}
+.br.r{right:calc(clamp(26px,3.4vw,46px) * -1.15);border-left:0;transform:translateX(calc(var(--t,0px) * -1))}
+.br.oro{border-color:var(--foco);clip-path:inset(0 0 100% 0);transition:clip-path 450ms var(--ease)}
+.marco.logo .br.oro{clip-path:inset(0 0 0 0)}
+.mono{position:absolute;top:-7%;height:114%;left:50%;width:var(--gap,120px);margin-left:calc(var(--gap,120px) / -2);display:grid;place-items:center;align-content:center;gap:.25em;background:var(--cal);color:var(--foco);font:400 var(--mf,80px)/.9 var(--serif);opacity:0;transition:opacity 400ms ease-out;pointer-events:none}
+.mono b{font-weight:400;transform:scale(.85);transition:transform 600ms var(--ease)}
+.mono small{font:500 calc(var(--mf,80px) * .14)/1.2 var(--sans);color:var(--selva);text-align:center;letter-spacing:.02em}
+.marco.logo .mono{opacity:1}
+.marco.logo .mono b{transform:none}
+.galt{position:absolute;left:max(5vw,16px);bottom:7vh;margin:0;font:400 clamp(44px,7vw,110px)/.9 var(--serif);opacity:0;transform:translateY(30px);transition:opacity 500ms ease-out,transform 700ms var(--ease);z-index:4}
+.galt sup{font:500 14px var(--sans);vertical-align:top;margin-left:6px}
+.marco.logo .galt{opacity:1;transform:none}
+.marco .lema{position:absolute;bottom:7vh;left:50%;transform:translateX(-50%);width:min(90vw,46ch);font-size:15px;color:var(--gris);text-align:center;margin:0;z-index:4}
+.scat{position:absolute;inset:0;pointer-events:none}
+.scat.atras{z-index:1}.scat.atras .ph{filter:saturate(.85);box-shadow:none}
+.scat.frente{z-index:3}
+.scat .ph{position:absolute;top:0;border-radius:3px;box-shadow:0 20px 40px -24px #0008;will-change:transform}
+.scat .ph{width:calc(var(--w) * 1vw)}
+.scat .ph>span{font-size:13px}
+.galt a{display:block;margin-top:14px;font:500 15px var(--sans);text-decoration:underline;text-underline-offset:4px;pointer-events:auto}
+
+/* 5 · Galería acordeón */
+.acc{display:flex;gap:10px;height:clamp(360px,50vw,540px)}
+.acc .p{position:relative;flex:1 1 0;border-radius:6px;cursor:pointer;transition:flex-grow 650ms var(--ease);contain:layout paint;border:0;padding:0;text-align:left;font:inherit;color:#fff;background:none}
+.acc .p .ph{position:absolute;inset:0;transition:transform 650ms var(--ease)}
+.acc .p:not(.act) .ph{transform:scale(1.15)}
+.acc .p.act{flex-grow:5}
+.acc .p.enfoca .ph{animation:enfoca 450ms var(--ease)}
+@keyframes enfoca{from{filter:blur(10px);opacity:.6}to{filter:blur(0);opacity:1}}
+.lite .acc .p.enfoca .ph{animation:none}
+.acc .cap{position:absolute;left:20px;right:20px;bottom:18px;opacity:0;transform:translateY(12px);transition:opacity 250ms ease-out,transform 300ms var(--ease)}
+.acc .p.act .cap{opacity:1;transform:none;transition-delay:250ms}
+.acc .cap b{display:block;font:400 30px/1.1 var(--serif)}
+.acc .cap small{font-size:14px;opacity:.85}
+
+/* 6 · Paquetes en escalera */
+.paq{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pq{background:#e3dfd5;border-radius:4px;padding:18px;display:flex;flex-direction:column;gap:12px;min-height:360px;transform:translateY(var(--y,0px));transition:background-color 300ms ease-out,color 300ms ease-out}
+.pq b{font:400 28px/1.05 var(--serif)}
+.pq p{margin:0;font-size:15px}
+.pq .ph{margin-top:auto;aspect-ratio:4/3;border-radius:2px}
+@media (hover:hover) and (pointer:fine){.pq:hover{background:var(--selva);color:var(--cal)}}
+.pq:active{background:var(--selva);color:var(--cal)}
+
+/* 7 · Lista con foto flotante */
+.lista{list-style:none;margin:0;padding:0;border-top:1px solid #1f332633}
+.lista li{border-bottom:1px solid #1f332633}
+.lista a{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:16px;padding:22px 4px;text-decoration:none}
+.lista .nom{font:400 clamp(30px,4.2vw,56px)/1.05 var(--serif);transition:transform 350ms var(--ease)}
+.lista .inf{font-size:15px;color:var(--gris)}
+.lista .mini{display:none}
+#flot{position:fixed;left:0;top:0;width:200px;aspect-ratio:4/5;border-radius:4px;pointer-events:none;z-index:20;opacity:0;transform:translate3d(-999px,0,0);transition:opacity 220ms ease-out}
+#flot .ph{position:absolute;inset:0;transition:opacity 250ms ease-out}
+#flot.vis{opacity:1}
+@media (hover:hover) and (pointer:fine){.lista a:hover .nom{transform:translateX(16px);font-style:italic}}
+
+/* 8 · Final: la página se oscurece, mazo y nombre gigante */
+.final{transition:background-color 700ms ease-out,color 700ms ease-out}
+.final.oscuro{background:var(--noche);color:var(--cal)}
+.final.oscuro .nota,.final.oscuro .sub{color:#c9cfc8}
+.mazo-wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:48px;align-items:center}
+.mazo{position:relative;height:420px;max-width:420px;width:100%;justify-self:center}
+.carta{position:absolute;inset:0;background:#fbfaf6;color:var(--selva);border-radius:4px;padding:18px 18px 22px;display:flex;flex-direction:column;gap:14px;transition:transform 450ms var(--ease),opacity 300ms ease-out;box-shadow:0 18px 40px -24px #0009;cursor:pointer}
+.carta .ph{height:190px;border-radius:2px;flex:none}
+.carta q{font:400 21px/1.3 var(--serif)}
+.carta small{color:var(--gris);font-size:14px;margin-top:auto}
+.nota{font-size:13px;color:var(--gris)}
+.final .btn.claro{background:var(--foco);color:var(--noche)}
+.gigante{font:400 clamp(60px,13.5vw,260px)/.85 var(--serif);letter-spacing:-.03em;margin:0;white-space:nowrap;overflow:hidden;padding:.06em max(3vw,12px) .1em}
+.gigante span{display:inline-block}
+.js .gigante span{transform:translateY(110%)}
+.gigante.in span{transform:none;transition:transform 800ms var(--ease) calc(var(--i) * 45ms)}
+.banda{background:var(--foco);color:var(--noche);overflow:hidden;padding:14px 0;font:400 clamp(22px,2.6vw,34px)/1 var(--serif)}
+.banda div{display:flex;width:max-content;animation:corre 22s linear infinite}
+.banda span{padding-right:48px;white-space:nowrap}
+footer .wrap{position:relative}
+.sello{position:absolute;right:max(5vw,16px);top:0;width:clamp(110px,12vw,160px);aspect-ratio:1;animation:gira 16s linear infinite}
+.sello text{font:500 10.5px var(--sans);letter-spacing:.12em;fill:var(--foco)}
+@keyframes gira{to{transform:rotate(1turn)}}
+.pie{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding:28px max(5vw,16px) 80px;font-size:14px;opacity:.7}
+
+@media (hover:hover) and (pointer:fine){.cinta:hover .pista{animation-play-state:paused}}
+@media (max-width:820px){
+  nav ul{display:none}
+  .hero .centro{grid-template-columns:1fr;text-align:center;align-content:center;gap:18px}
+  .hero h1{font-size:clamp(50px,15vw,120px)}
+  .hero .lado,.hero .lado.der{justify-self:center;text-align:center;max-width:32ch}
+  .hero .lado.izq{order:2}.hero .lado.der{order:3}
+  .fr{width:78vw}
+  .scat .ph{width:calc(var(--w) * 1.9vw)}
+  .scat .ph>span{font-size:11px;left:8px;bottom:6px}
+  .ola .wrap{grid-template-columns:1fr}
+  .cols{grid-template-columns:1fr}
+  .pila{height:340px}
+  .sello{display:none}
+  .acc{height:auto;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px}
+  .acc .p{flex:0 0 78%;height:420px;scroll-snap-align:start}
+  .acc .p .cap{opacity:1;transform:none}
+  .acc .p:not(.act) .ph{transform:none}
+  .paq{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .pq{min-height:300px}
+  .lista .mini{display:block;width:72px;aspect-ratio:4/5;border-radius:4px}
+  .lista a{grid-template-columns:72px minmax(0,1fr);align-items:center}
+  .lista .inf{grid-column:2}
+  .mazo-wrap{grid-template-columns:1fr}
+}
+@media (max-width:520px){.paq{grid-template-columns:1fr}.pq{min-height:0}}
+@media (prefers-reduced-motion:reduce){
+  .pista,.banda div,.sello{animation:none}
+  .mf span{opacity:1}
+  .rot .le{animation:none}
+  .js .ln>i,.js .gigante span,.js .hero .lado,.js .cinta,.js .rv{transform:none!important;filter:none!important}
+  .js .ln.ult>i{opacity:1}
+  .marco{height:auto}.marco .pin{position:static;height:auto;padding:160px 0}.scat{display:none}
+  #intro .logo{animation:none}
+}
+</style>
+</head>
+<body class="locked">
+<script>document.documentElement.classList.add('js')</script>
+
+<div id="intro" aria-hidden="true">
+  <div class="logo">Quinta Los Almendros</div>
+  <div id="telon"><svg viewBox="0 0 2400 62" preserveAspectRatio="none"><path fill="#EEEBE4" d="M0 40 C200 0 400 0 600 30 S1000 62 1200 40 S1600 0 1800 30 S2200 62 2400 40 V62 H0Z"/></svg><div class="cuerpo"></div></div>
+</div>
+
+<button class="btn" id="repetir" type="button">Repetir entrada</button>
+
+<nav>
+  <a class="marca" href="#">Quinta Los Almendros</a>
+  <ul><li><a href="#eventos">Eventos</a></li><li><a href="#paquetes">Paquetes</a></li><li><a href="#espacios">Espacios</a></li></ul>
+  <a class="btn" href="#fecha">Consultar fecha</a>
+</nav>
+
+<header class="hero" id="hero">
+  <div class="centro">
+    <p class="lado izq" style="--d:900ms">Quinta para bodas y XV años en Gutiérrez Zamora, Veracruz.</p>
+    <h1 aria-label="Aquí empieza la noche que recordarán">
+      <span class="ln" style="--d:0ms"><i>Aquí empieza</i></span>
+      <span class="ln" style="--d:160ms"><i>la noche</i></span>
+      <span class="ln ult" style="--d:360ms"><i><span class="rot" id="rot">que recordarán</span></i></span>
+    </h1>
+    <p class="lado der" id="pista-txt" style="--d:1000ms">Mueva el mouse sobre el titular: van saliendo fotos de las fiestas.</p>
+  </div>
+  <div class="cinta" aria-label="Fotos de eventos"><div class="pista" id="pista"></div></div>
+</header>
+
+<section class="ola" id="ola">
+  <div class="borde" aria-hidden="true"><svg id="olaSvg" viewBox="0 0 2400 60" preserveAspectRatio="none"><path fill="#2E5A40" d="M0 30 C200 0 400 0 600 30 S1000 60 1200 30 S1600 0 1800 30 S2200 60 2400 30 V60 H0Z"/></svg></div>
+  <div class="wrap">
+    <div><p class="big rv">Un solo lugar para la ceremonia, la cena y la fiesta.</p>
+    <div class="datos rv"><span>Hasta 300 invitados</span><span>Jardín y salón techado</span><span>Estacionamiento propio</span></div></div>
+    <div class="pila" id="pila" aria-hidden="true"></div>
+  </div>
+</section>
+
+<section class="marco" id="marco" aria-label="Video resumen">
+  <div class="pin">
+    <h2 id="mTit">Un lugar para celebrar juntos</h2>
+    <div class="scat atras" id="scatA" aria-hidden="true"></div>
+    <div class="fr" id="fr">
+      <div class="media" id="media"></div>
+      <i class="br l" aria-hidden="true"></i><i class="br r" aria-hidden="true"></i><i class="br l oro" aria-hidden="true"></i><i class="br r oro" aria-hidden="true"></i>
+      <div class="mono" aria-hidden="true"><b>LA</b><small>Quinta Los Almendros</small></div>
+    </div>
+    <p class="lema" id="mLema">Siga bajando: el marco se cierra y se vuelve el monograma de la quinta.</p>
+    <div class="scat frente" id="scat" aria-hidden="true"></div>
+    <p class="galt">Galería<sup>fiestas de ejemplo</sup><a href="#eventos">Ver todas las fiestas</a></p>
+  </div>
+</section>
+
+<section class="sec" id="manif"><div class="wrap"><p class="mf" id="mf">Una boda o unos XV años se esperan por años. Aquí cuidamos el lugar, la luz y los tiempos para que ustedes solo se dediquen a disfrutar con su gente.</p>
+  <div class="cols"><div class="ph rv" id="mfFoto"></div><div class="rv"><b>Qué cuidamos</b><p>Montaje, iluminación, sonido y los tiempos de la noche, para que nada se atore.</p></div><div class="rv"><b>Con quién trabajamos</b><p>Novios, familias y empresas de Gutiérrez Zamora y la costa. <a href="#fecha">Agendar una visita</a></p></div></div></div></section>
+
+<section class="sec" id="eventos" style="padding-top:0">
+  <div class="wrap"><h2 class="rv">Fiestas que ya se vivieron aquí</h2><div class="acc" id="acc"></div></div>
+</section>
+
+<section class="sec" id="paquetes" style="padding-top:0">
+  <div class="wrap"><h2 class="rv">Paquetes</h2><div class="paq" id="paq"></div></div>
+</section>
+
+<section class="sec" id="espacios" style="padding-top:0">
+  <div class="wrap"><h2 class="rv">Los espacios</h2><ul class="lista" id="lista"></ul></div>
+</section>
+<div id="flot" aria-hidden="true"></div>
+
+<div class="final" id="final">
+  <section class="sec">
+    <div class="wrap mazo-wrap">
+      <div>
+        <h2>Lo que dicen las familias</h2>
+        <p class="sub">Toque la tarjeta o el botón para pasar a la siguiente.</p>
+        <button class="btn claro" id="sig" type="button">Siguiente opinión</button>
+        <p class="nota">Opiniones de ejemplo para la demo.</p>
+      </div>
+      <div class="mazo" id="mazo"></div>
+    </div>
+  </section>
+  <footer id="fecha">
+    <div class="wrap" style="padding-bottom:40px">
+      <h2 style="max-width:14ch">¿Ya tienen fecha?</h2>
+      <a class="btn claro" href="#fecha">Consultar disponibilidad</a>
+      <svg class="sello" viewBox="0 0 100 100" aria-hidden="true"><defs><path id="circ" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"/></defs><text><textPath href="#circ">Consultar fecha · Bodas · XV años · </textPath></text></svg>
+    </div>
+    <p class="gigante" id="gig" aria-label="Quinta Los Almendros"></p>
+    <div class="banda" aria-hidden="true"><div id="banda"></div></div>
+    <div class="pie"><span>Quinta Los Almendros · demo de portafolio de OBSI</span><span>Gutiérrez Zamora, Ver.</span></div>
+  </footer>
+</div>
+
+<script>
+{
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const lite = !fine || innerWidth < 820 || (navigator.deviceMemory||8) <= 4 || (navigator.hardwareConcurrency||8) <= 4;
+if (lite) document.documentElement.classList.add('lite');
+const $ = id => document.getElementById(id);
+const clamp = v => Math.min(1, Math.max(0, v));
+
+/* Fotos de ejemplo: degradado + luces desenfocadas (cada una = una foto a generar) */
+const foto = (seed, a, b, c, luz) => {
+  let s = seed * 7919; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  const dots = Array.from({length: 9}, () => `radial-gradient(circle at ${(r()*100).toFixed(0)}% ${(r()*70).toFixed(0)}%, ${luz} 0, transparent ${(6 + r()*16).toFixed(0)}%)`).join(',');
+  return `${dots},linear-gradient(160deg,${a},${b} 55%,${c})`;
+};
+const F = [
+  ['Mesa de novios con luces colgantes', foto(1,'#d6b47c','#6e4524','#22160d','#ffe2a8cc')],
+  ['Pista de baile de noche', foto(2,'#3b2f5c','#16121f','#2b1a0a','#ffcf7acc')],
+  ['Vals de XV años en el jardín', foto(3,'#d9a7b0','#7c4b5a','#20151a','#fff0d6b3')],
+  ['Ceremonia bajo el árbol', foto(4,'#b7c99a','#4d6b3c','#1d2a17','#fffbe6aa')],
+  ['Centro de mesa con flores', foto(5,'#f1dfc6','#c19a6b','#5b3d22','#ffffffaa')],
+  ['Fachada del salón iluminada', foto(6,'#2c3b4f','#0f151f','#3a2a12','#ffc96bcc')],
+  ['Brindis de los invitados', foto(7,'#f0b77a','#9c4f2a','#2a140c','#fff2cfcc')],
+  ['Novios al atardecer', foto(8,'#f2a65a','#7a3b4e','#1b1530','#ffe7b3cc')],
+];
+const ph = (i, label, extra='', cls='') => `<div class="ph${cls}" style="--g:${F[i%F.length][1]}${extra}">${label ? `<span>${label}</span>` : ''}</div>`;
+
+$('pista').innerHTML = [...F, ...F].map((f, i) => ph(i, `Foto 16:9 · ${f[0]}`)).join('');
+
+/* Héroe: palabra que rota con blur */
+const frases = ['que recordarán', 'de su boda', 'de sus XV años', 'bajo las estrellas'];
+let fi = 0;
+const rotar = () => {
+  const rs = document.querySelectorAll('.rot');
+  rs.forEach(r => r.classList.add('sale'));
+  setTimeout(() => {
+    fi = (fi + 1) % frases.length;
+    const html = reduce ? frases[fi] : [...frases[fi]].map((c, k) => `<span class="le" style="--k:${k}">${c}</span>`).join('');
+    rs.forEach(r => { r.innerHTML = html; r.classList.remove('sale'); });
+  }, reduce ? 150 : 260);
+};
+
+/* Héroe: rastro de fotos detrás del cursor (solo mouse) */
+const hero = $('hero');
+if (!fine) $('pista-txt').textContent = 'Jardín, salón y pista para que su fiesta dure hasta el último baile.';
+if (fine && !reduce) {
+  let lx = -999, ly = -999, n = 0; const vivas = [];
+  const h1 = hero.querySelector('h1');
+  hero.addEventListener('pointermove', e => {
+    if (!document.body.classList.contains('on')) return;
+    const b = hero.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    if (Math.hypot(x - lx, y - ly) < 140) return;
+    lx = x; ly = y;
+    const w = 190, hh = 142, left = Math.round(x - w / 2), top = Math.round(y - hh / 2);
+    const d = document.createElement('div');
+    d.className = 'ph rastro'; d.style.setProperty('--g', F[n++ % F.length][1]);
+    d.style.left = left + 'px'; d.style.top = top + 'px';
+    /* el truco: una copia del titular en color claro, alineada al original, recortada por la foto */
+    const hb = h1.getBoundingClientRect();
+    const c = document.createElement('div');
+    c.className = 'h1c'; c.setAttribute('aria-hidden', 'true');
+    c.innerHTML = h1.innerHTML.replace(/ id="rot"/, '');
+    c.style.cssText = `width:${hb.width}px;left:${hb.left - b.left - left}px;top:${hb.top - b.top - top}px;font-size:${getComputedStyle(h1).fontSize}`;
+    d.appendChild(c);
+    hero.appendChild(d); vivas.push(d);
+    d.animate([{clipPath:'inset(50% 50% 50% 50%)'},{clipPath:'inset(0 0 0 0)'}], {duration:320, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards'});
+    setTimeout(() => { const a = d.animate([{clipPath:'inset(0 0 0 0)'},{clipPath:'inset(50% 50% 50% 50%)'}], {duration:300, easing:'cubic-bezier(.22,1,.36,1)', fill:'forwards'}); a.onfinish = () => d.remove(); }, 750);
+    if (vivas.length > 5) vivas.shift().remove();
+  });
+}
+
+/* Marco: video resumen (fotos que cambian) + fotos dispersas */
+$('media').innerHTML = F.slice(0, 5).map((f, i) => ph(i, 'Video 16:9 · resumen de una boda')).join('');
+const clips = [...$('media').children]; let ci = 0; clips[0].classList.add('vis');
+setInterval(() => { clips[ci].classList.remove('vis'); ci = (ci + 1) % clips.length; clips[ci].classList.add('vis'); }, 1300);
+/* [izquierda %, ancho vw, momento en que entra 0–1, pie] */
+/* Dos capas: atrás (chicas, lentas, cruzan por detrás del logo) y enfrente (grandes, rápidas, a los lados) */
+const frente = [[4,19,'Boda · Ana y Luis'],[73,18,'XV · Camila'],[14,15,'Pista de noche'],[80,16,'Ceremonia en el jardín'],[2,17,'Boda · Sofía y Diego'],[70,20,'Vals de XV'],[18,16,'Centro de mesa'],[76,15,'Cena de fin de año'],[6,18,'Mesa imperial'],[72,17,'Salida de los novios']];
+const atras = [[36,11,'Mesa de novios'],[54,12,'Brindis'],[28,10,'Fachada iluminada'],[58,11,'Novios al atardecer'],[42,12,'Detalle de flores'],[30,10,'Primer baile']];
+$('scat').innerHTML = frente.map(([l,w,t],i) => ph(i+1, t, `;left:${l}%;--w:${w};aspect-ratio:${i%3?'4/3':'4/5'};transform:translate3d(0,120vh,0)`)).join('');
+$('scatA').innerHTML = atras.map(([l,w,t],i) => ph(i+3, t, `;left:${l}%;--w:${w};aspect-ratio:4/3;transform:translate3d(0,120vh,0)`)).join('');
+const scats = [...$('scat').children], scatsA = [...$('scatA').children];
+$('pila').innerHTML = ph(0, 'Foto 4:5 · Novios en el jardín', '', ' a') + ph(6, 'Foto 4:3 · Mesa puesta de noche', '', ' b');
+const pila = [...$('pila').children];
+$('mf').innerHTML = $('mf').textContent.split(' ').map(w => `<span>${w}</span> `).join('');
+const mfw = [...$('mf').children];
+$('mfFoto').style.setProperty('--g', F[4][1]); $('mfFoto').innerHTML = '<span>Foto 4:3 · Detalle de montaje</span>';
+[...document.querySelectorAll('.cols .rv')].forEach((el, i) => el.style.transitionDelay = (i * 90) + 'ms');
+
+/* Galería acordeón */
+const eventos = [['Boda de Ana y Luis','Boda · 220 invitados',3],['XV de Camila','XV años · 180 invitados',2],['Boda de Sofía y Diego','Boda · 260 invitados',0],['Bautizo de Mateo','Bautizo · 90 invitados',4],['Cena de fin de año','Empresa · 150 invitados',5]];
+const acc = $('acc');
+acc.innerHTML = eventos.map(([n,d,f],i) => `<button class="p${i===0?' act':''}" type="button" aria-label="${n}">${ph(f,'')}<div class="cap"><b>${n}</b><small>${d}</small></div></button>`).join('');
+const paneles = [...acc.children];
+const activar = p => { if (p.classList.contains('act')) return; paneles.forEach(x => x.classList.toggle('act', x === p)); p.classList.remove('enfoca'); void p.offsetWidth; p.classList.add('enfoca'); };
+paneles.forEach(p => { p.addEventListener('click', () => activar(p)); p.addEventListener('focus', () => activar(p)); if (fine) p.addEventListener('pointerenter', () => activar(p)); });
+
+/* Paquetes */
+const paqs = [['Boda','Ceremonia en jardín, cena y pista hasta las 3 a. m.',0],['XV años','Vals en el jardín, iluminación y pista.',2],['Bautizo y comunión','Comida de día para familia e invitados.',4],['Empresa','Cenas de fin de año y convenciones.',5]];
+$('paq').innerHTML = paqs.map(([n,d,f]) => `<article class="pq" tabindex="0"><b>${n}</b><p>${d}</p>${ph(f,'Foto 4:3')}</article>`).join('');
+const pqs = [...$('paq').children];
+
+/* Lista con foto flotante */
+const espacios = [['Jardín principal','Ceremonias y cenas al aire libre',3],['Salón techado','Para temporada de lluvias',5],['Pista y escenario','Para grupo musical o DJ',1],['Terraza de cóctel','Recepción antes de la cena',6]];
+const lista = $('lista');
+lista.innerHTML = espacios.map(([n,d,f],i) => `<li><a href="#espacios" data-i="${i}">${ph(f,'','',' mini')}<span class="nom">${n}</span><span class="inf">${d}</span></a></li>`).join('');
+const flot = $('flot');
+flot.innerHTML = espacios.map(([n,,f]) => ph(f, `Foto 4:5 · ${n}`, ';opacity:0')).join('');
+const capas = [...flot.children];
+if (fine) {
+  let x=0,y=0,tx=0,ty=0,corre=false;
+  const paso = () => {
+    x += (tx-x)*.16; y += (ty-y)*.16;
+    flot.style.transform = `translate3d(${(x+28).toFixed(1)}px,${(y-130).toFixed(1)}px,0) rotate(${((tx-x)*.04).toFixed(2)}deg)`;
+    if (Math.abs(tx-x)+Math.abs(ty-y) > .5 || flot.classList.contains('vis')) requestAnimationFrame(paso); else corre = false;
+  };
+  lista.addEventListener('pointermove', e => {
+    tx = e.clientX; ty = e.clientY;
+    if (!flot.classList.contains('vis')) { x = tx; y = ty; }
+    const a = e.target.closest('a'); if (a) capas.forEach((c,i) => c.style.opacity = i == a.dataset.i ? 1 : 0);
+    flot.classList.add('vis');
+    if (!corre) { corre = true; requestAnimationFrame(paso); }
+  });
+  lista.addEventListener('pointerleave', () => flot.classList.remove('vis'));
+}
+
+/* Mazo */
+const opiniones = [['Nuestros invitados siguen hablando de la cena en el jardín.','Familia de una boda',0],['Mi hija bailó su vals sin preocuparse por nada.','Mamá de una quinceañera',2],['Llovió y todo se pasó al salón en minutos.','Novios de temporada de lluvias',5]];
+const mazo = $('mazo');
+mazo.innerHTML = opiniones.map(([q,a,f]) => `<figure class="carta" style="margin:0">${ph(f,'Foto 16:9 del evento')}<q>${q}</q><small>${a}</small></figure>`).join('');
+let orden = [...mazo.children]; const rotz = [-2, 3, -4];
+const acomodar = () => orden.forEach((c,i) => { c.style.zIndex = orden.length - i; c.style.transform = `translate(${i*10}px,${i*8}px) rotate(${rotz[i]}deg)`; });
+acomodar();
+let ocupado = false;
+const siguiente = () => {
+  if (ocupado) return; ocupado = true;
+  const top = orden[0];
+  if (reduce) top.style.opacity = 0; else top.style.transform = 'translate(-60%,-6%) rotate(-12deg)';
+  setTimeout(() => { orden.push(orden.shift()); top.style.opacity = 1; acomodar(); ocupado = false; }, reduce ? 200 : 320);
+};
+$('sig').addEventListener('click', siguiente); mazo.addEventListener('click', siguiente);
+
+/* Nombre gigante + banda */
+$('gig').innerHTML = [...'Los Almendros'].map((c,i) => `<span style="--i:${i}" aria-hidden="true">${c === ' ' ? '&nbsp;' : c}</span>`).join('');
+const bt = '<span>Consultar fecha</span><span>Bodas</span><span>XV años</span><span>Bautizos</span><span>Eventos de empresa</span>';
+$('banda').innerHTML = bt + bt;
+
+/* Aparecer al entrar (una vez) */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('in'); io.unobserve(e.target);
+  setTimeout(() => e.target.classList.add('done'), 800);
+}), {rootMargin: '0px 0px -12% 0px'});
+document.querySelectorAll('.rv,#gig').forEach(el => io.observe(el));
+const ioF = new IntersectionObserver(es => es.forEach(e => $('final').classList.toggle('oscuro', e.isIntersecting)), {threshold: .3});
+ioF.observe($('final'));
+
+/* Todo lo ligado al scroll: un solo rAF y solo lo que se ve */
+const vivos = new Set();
+const ioS = new IntersectionObserver(es => { es.forEach(e => e.isIntersecting ? vivos.add(e.target.id) : vivos.delete(e.target.id)); if (!reduce) requestAnimationFrame(() => pintar()); });
+['ola','marco','paquetes','manif'].forEach(id => ioS.observe($(id)));
+const marco = $('marco'), fr = $('fr'), media = $('media');
+let pend = false;
+const pintar = () => {
+  pend = false; const h = innerHeight;
+  if (vivos.has('ola')) { const r = $('ola').getBoundingClientRect(); const po = clamp((h - r.top)/(h + r.height)); $('olaSvg').style.transform = `translateX(${(-po*50).toFixed(2)}%)`; pila[0].style.setProperty('--py', ((.5 - po) * 160).toFixed(1) + 'px'); pila[1].style.setProperty('--py', ((.5 - po) * 60).toFixed(1) + 'px'); }
+  if (vivos.has('manif')) { const r = $('mf').getBoundingClientRect(); const m = clamp((h * .85 - r.top) / (r.height + h * .35)) * mfw.length; mfw.forEach((w, i) => w.style.setProperty('--o', clamp(m - i + 1) * .85 + .15)); }
+  if (vivos.has('marco')) {
+    const r = marco.getBoundingClientRect(); const p = clamp(-r.top / (r.height - h));
+    const q = 1 - Math.pow(1 - clamp(p / .42), 3);
+    media.style.setProperty('--c', (q * 51).toFixed(2) + '%');
+    const W = fr.offsetWidth, gap = W * .36;
+    fr.style.setProperty('--gap', gap.toFixed(1) + 'px');
+    fr.style.setProperty('--mf', (gap * .5).toFixed(1) + 'px');
+    fr.style.setProperty('--t', (q * (W / 2 - gap / 2)).toFixed(1) + 'px');
+    marco.classList.toggle('logo', q > .98);
+    const fo = clamp((p - .3) / .15);
+    $('mLema').style.opacity = (1 - fo).toFixed(2);
+    $('mTit').style.opacity = (1 - fo * .7 - clamp((p - .5) / .1) * .3).toFixed(2);
+    const kEnd = Math.min(1, (h * .52) / (W * .5625 * 1.14));
+    fr.style.setProperty('--k', (1 - (1 - kEnd) * (1 - Math.pow(1 - clamp((p - .42) / .1), 3))).toFixed(3));
+    const s = clamp((p - .32) / .68);
+    scats.forEach((el, i) => { const u = (s - i * .085) / .42; el.style.transform = `translate3d(0,${(h * (1.05 - u * 1.75)).toFixed(0)}px,0)`; });
+    scatsA.forEach((el, i) => { const u = (s - .05 - i * .13) / .6; el.style.transform = `translate3d(0,${(h * (1.05 - u * 1.5)).toFixed(0)}px,0)`; });
+  }
+  if (vivos.has('paquetes')) {
+    const r = $('paq').getBoundingClientRect(); const t = 1 - Math.pow(1 - clamp((h - r.top) / (h * .7)), 2);
+    pqs.forEach((el, i) => el.style.setProperty('--y', ((1 - t) * (i + 1) * 70).toFixed(1) + 'px'));
+  }
+};
+if (!reduce) { addEventListener('scroll', () => { if (!pend) { pend = true; requestAnimationFrame(pintar); } }, {passive:true}); addEventListener('resize', pintar); }
+
+/* Entrada: cortina → renglones → palabra que rota → cinta */
+const intro = $('intro');
+const abrir = () => {
+  document.body.classList.remove('locked'); document.body.classList.add('on');
+  setTimeout(() => hero.classList.add('listo'), 1500);
+  setInterval(rotar, 2600);
+};
+if (reduce) { intro.remove(); abrir(); }
+else requestAnimationFrame(() => requestAnimationFrame(() => {
+  setTimeout(() => intro.classList.add('sube'), 800);
+  setTimeout(() => { abrir(); intro.classList.add('fuera'); }, 1750);
+  setTimeout(() => intro.remove(), 2100);
+}));
+$('repetir').addEventListener('click', () => { scrollTo(0, 0); location.reload(); });
+}
+</script>
+</body>
+</html>

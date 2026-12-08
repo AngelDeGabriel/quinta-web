@@ -1,0 +1,18 @@
+# build
+dist/
+.astro/
+
+# dependencias
+node_modules/
+
+# registros
+npm-debug.log*
+
+# entorno
+.env
+.env.*
+
+# sistema
+.DS_Store
+.vscode/*
+!.vscode/extensions.json
