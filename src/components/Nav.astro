@@ -74,7 +74,7 @@ import { enlaceWhatsApp } from '../lib/whatsapp';
     position: fixed;
     inset: 0 0 auto;
     z-index: 20;
-    background: color-mix(in srgb, var(--cal) 94%, transparent);
+    background: var(--cal);
     transition: box-shadow var(--dur-corta) ease-out;
   }
   .nav.con-sombra { box-shadow: 0 8px 24px -16px #111914a6; }
@@ -89,9 +89,9 @@ import { enlaceWhatsApp } from '../lib/whatsapp';
 
   .nav__marca {
     display: inline-flex;
-    align-items: baseline;
     gap: 12px;
     min-height: var(--toque);
+    min-width: var(--toque);
     align-items: center;
     text-decoration: none;
   }

@@ -10,7 +10,7 @@
   --noche: #111914;  /* cierre oscuro */
 
   /* Apoyo (derivados de la marca, con contraste AA sobre Cal) */
-  --gris: #5D665F;        /* texto secundario sobre Cal: 5.0:1 */
+  --gris: #535C55;        /* texto secundario: 5.8:1 sobre Cal, 5.2:1 sobre Papel */
   --gris-claro: #C9CFC8;  /* texto secundario sobre Noche: 11:1 */
   --papel: #E3DFD5;       /* tarjetas sobre Cal */
   --tarjeta: #FBFAF6;     /* tarjetas sobre Noche */

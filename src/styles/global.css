@@ -33,13 +33,16 @@ h3 { font-size: 1.75rem; line-height: 1.1; }
 p { margin: 0 0 var(--esp-4); }
 p, li, summary, figcaption, blockquote { max-width: var(--medida); }
 
-/* Foco visible en todo el sitio */
+/* Foco visible en todo el sitio (≥ 3:1): Selva sobre fondos claros, Foco sobre oscuros */
 :focus-visible {
-  outline: 2px solid var(--foco);
+  outline: 2px solid var(--selva);
   outline-offset: 3px;
   border-radius: 2px;
 }
-.oscuro :focus-visible, .ola :focus-visible { outline-color: var(--foco); }
+.ola :focus-visible,
+.final :focus-visible,
+.destacado :focus-visible,
+.saltar:focus-visible { outline-color: var(--foco); }
 
 /* Utilidades */
 .sr-only {

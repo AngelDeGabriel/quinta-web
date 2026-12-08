@@ -52,7 +52,7 @@ const estilo = [relleno ? '' : `aspect-ratio:${aspecto}`, style].filter(Boolean)
 const widths = imagen ? anchos.filter((w) => w < imagen.width).concat(imagen.width) : [];
 
 // Accesibilidad: real → su alt; recuadro → "foto pendiente"; decorativa → oculta.
-const a11y = decorativa
+const a11y: astroHTML.JSX.HTMLAttributes = decorativa
   ? { 'aria-hidden': 'true' }
   : imagen
     ? {}
