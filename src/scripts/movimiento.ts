@@ -64,41 +64,52 @@ export const entradaLista: Promise<void> = new Promise((resolver) => {
 export const EVENTO_FRASE = 'frase:cambio';
 
 /**
- * Llama fn cada `ms` mientras la pestaña está visible y `el` está en pantalla.
+ * Avisa fn(true/false) cuando `el` pasa a verse o deja de verse:
+ * visible = está en pantalla Y la pestaña está visible. Solo avisa cuando cambia.
+ * Devuelve una función para dejar de observar.
+ */
+export function observarVisible(el: Element, fn: (visible: boolean) => void): () => void {
+  let enPantalla = false;
+  let ultimo: boolean | undefined;
+  const avisar = () => {
+    const visible = enPantalla && document.visibilityState === 'visible';
+    if (visible === ultimo) return;
+    ultimo = visible;
+    fn(visible);
+  };
+  const io = new IntersectionObserver(([e]) => {
+    enPantalla = e.isIntersecting;
+    avisar();
+  });
+  io.observe(el);
+  document.addEventListener('visibilitychange', avisar);
+  return () => {
+    io.disconnect();
+    document.removeEventListener('visibilitychange', avisar);
+  };
+}
+
+/**
+ * Llama fn cada `ms` mientras `el` se ve (en pantalla y con la pestaña visible).
  * Nunca se amontonan: al pausar se cancela la espera, y al volver se cuentan `ms` completos.
  * Devuelve una función para detenerlo.
  */
 export function repetirVisible(el: Element, ms: number, fn: () => void): () => void {
-  let enPantalla = false;
-  let activo = true;
   let espera = 0;
-
-  const puede = () => activo && enPantalla && document.visibilityState === 'visible';
-  const programar = () => {
-    clearTimeout(espera);
-    espera = 0;
-    if (!puede()) return;
+  const ciclo = () => {
     espera = window.setTimeout(() => {
-      espera = 0;
-      if (!puede()) return;
       fn();
-      programar();
+      ciclo();
     }, ms);
   };
-
-  const io = new IntersectionObserver(([e]) => {
-    if (e.isIntersecting === enPantalla) return;
-    enPantalla = e.isIntersecting;
-    programar();
-  });
-  io.observe(el);
-  document.addEventListener('visibilitychange', programar);
-
-  return () => {
-    activo = false;
+  const dejar = observarVisible(el, (visible) => {
     clearTimeout(espera);
-    io.disconnect();
-    document.removeEventListener('visibilitychange', programar);
+    espera = 0;
+    if (visible) ciclo();
+  });
+  return () => {
+    dejar();
+    clearTimeout(espera);
   };
 }
 
