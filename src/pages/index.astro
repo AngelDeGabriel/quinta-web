@@ -1,12 +1,12 @@
 ---
 import Base from '../layouts/Base.astro';
+import BotonWhatsApp from '../components/BotonWhatsApp.astro';
+import { seo, nombre } from '../data/sitio';
 ---
 
-<Base
-  titulo="Quinta Los Almendros · Bodas y XV años en Gutiérrez Zamora, Veracruz"
-  descripcion="Quinta para bodas, XV años, bautizos y eventos de empresa en Gutiérrez Zamora, Veracruz. Jardín para 400 invitados y salón techado. Consulte su fecha por WhatsApp."
->
+<Base titulo={seo.titulo} descripcion={seo.descripcion}>
   <main class="wrap sec">
-    <h1>Quinta Los Almendros</h1>
+    <h1>{nombre}</h1>
+    <BotonWhatsApp />
   </main>
 </Base>
