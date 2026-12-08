@@ -43,6 +43,8 @@ export const direccion = {
   nota: 'Dirección de ejemplo',
   /** Búsqueda para el botón "Abrir en Google Maps". */
   mapsConsulta: 'Gutiérrez Zamora, Veracruz',
+  /** Imagen fija del mapa (sin iframe, para no cargar peso). */
+  mapa: { texto: 'Mapa estilizado de la zona', aspecto: '4/3' } as FotoDato,
 };
 
 export const horarios = {

@@ -5,6 +5,13 @@ import Hero from '../components/Hero.astro';
 import BandaLugar from '../components/BandaLugar.astro';
 import Marco from '../components/Marco.astro';
 import Nosotros from '../components/Nosotros.astro';
+import Eventos from '../components/Eventos.astro';
+import Paquetes from '../components/Paquetes.astro';
+import Espacios from '../components/Espacios.astro';
+import Preguntas from '../components/Preguntas.astro';
+import Ubicacion from '../components/Ubicacion.astro';
+import Opiniones from '../components/Opiniones.astro';
+import Pie from '../components/Pie.astro';
 import BotonWhatsApp from '../components/BotonWhatsApp.astro';
 import { seo } from '../data/sitio';
 ---
@@ -21,7 +28,18 @@ import { seo } from '../data/sitio';
     <BandaLugar />
     <Marco />
     <Nosotros />
+    <Eventos />
+    <Paquetes />
+    <Espacios />
+    <Preguntas />
+    <Ubicacion />
   </main>
+
+  <!-- Cierre oscuro: en anim/cierre-oscuro el fondo pasa de Cal a Noche al entrar (.oscuro) -->
+  <div class="final oscuro" id="final">
+    <Opiniones />
+    <Pie />
+  </div>
 
   <BotonWhatsApp flotante />
 </Base>

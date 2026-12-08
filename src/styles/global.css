@@ -117,3 +117,9 @@ p, li, summary, figcaption, blockquote { max-width: var(--medida); }
   .btn { transition: none; }
   .btn:active { transform: none; }
 }
+
+/* Cierre oscuro (opiniones y pie). En esta rama, Noche fijo. */
+.final.oscuro {
+  background: var(--noche);
+  color: var(--cal);
+}
