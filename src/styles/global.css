@@ -126,3 +126,40 @@ p, li, summary, figcaption, blockquote { max-width: var(--medida); }
   background: var(--noche);
   color: var(--cal);
 }
+
+/* ───────── A1 · Revelado (títulos h2 y .rv) ─────────
+   El estado oculto solo aplica con html.js (si el JS falla, todo se ve).
+   --i escalona hermanos: 0, 90, 180 ms… */
+.js .rv {
+  opacity: 0;
+  transform: translateY(24px);
+  filter: blur(6px);
+}
+.js .rv.in {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+  transition:
+    opacity var(--dur-larga) var(--ease),
+    transform var(--dur-larga) var(--ease),
+    filter var(--dur-larga) var(--ease);
+  transition-delay: calc(var(--i, 0) * var(--escalon));
+}
+.js .rv.in:not(.done) { will-change: transform, opacity, filter; }
+.js .rv.done { filter: none; }
+
+/* Equipo débil: sin blur */
+.lite .rv { filter: none !important; }
+
+/* Menos movimiento: sin desplazamiento ni blur, solo un fundido corto */
+@media (prefers-reduced-motion: reduce) {
+  .js .rv { transform: none; filter: none; }
+  .js .rv.in {
+    transition: opacity var(--dur-corta) ease-out;
+    transition-delay: 0ms;
+  }
+}
+
+@media print {
+  .js .rv { opacity: 1 !important; transform: none !important; filter: none !important; }
+}

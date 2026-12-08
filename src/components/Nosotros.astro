@@ -12,12 +12,12 @@ const [cuidamos, trabajamos] = nosotros.columnas;
     <p class="mf" id="mf">{nosotros.parrafo}</p>
 
     <div class="cols reticula">
-      <Foto dato={nosotros.foto} class="rv" id="mfFoto" sizes="(max-width: 820px) 100vw, 33vw" />
-      <div class="rv">
+      <Foto dato={nosotros.foto} class="rv" id="mfFoto" style="--i:0" sizes="(max-width: 820px) 100vw, 33vw" />
+      <div class="rv" style="--i:1">
         <h3>{cuidamos.titulo}</h3>
         <p>{cuidamos.texto}</p>
       </div>
-      <div class="rv">
+      <div class="rv" style="--i:2">
         <h3>{trabajamos.titulo}</h3>
         <p>{trabajamos.texto} <a href="#ubicacion">Agendar una visita</a></p>
       </div>
