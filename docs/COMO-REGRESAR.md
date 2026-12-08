@@ -24,6 +24,7 @@ Cada tag apunta al **merge** de esa animación en `main`, así que regresar a un
 | `v0.1-base` | Sitio completo sin animaciones: 13 secciones, WhatsApp, celular y accesibilidad. |
 | `v0.2-curva-y-revelado` | A1: caja de herramientas de movimiento (`src/scripts/movimiento.ts`) y títulos que aparecen con blur. Incluye también quitar Netlify y esta guía. |
 | `v0.3-cortina-entrada` | A2: cortina ondulada de entrada (una vez por pestaña; `?intro` para verla de nuevo) y la promesa `entradaLista`. |
+| `v0.4-hero-titular` | A3: renglones del titular que suben, frase que rota letra por letra (evento `frase:cambio`), textos laterales y botón que aparecen. |
 
 *(Se agrega un renglón con cada animación nueva: `v0.2-curva-y-revelado`, `v0.3-cortina-entrada`, …)*
 

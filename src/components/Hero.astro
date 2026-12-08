@@ -1,7 +1,9 @@
 ---
 /**
- * 2 · Inicio. Titular en renglones (.ln) y frase (.rot) listos para A3;
- * cinta (.cinta > .pista#pista) lista para A4; #pista-txt para A5.
+ * 2 · Inicio.
+ * A3: los renglones (.ln > i) suben al llegar "entrada:lista"; la frase (.rot) rota cada 2.6 s
+ *     letra por letra y avisa "frase:cambio" (A5 lo usa). Lectores de pantalla: texto fijo en .sr-only.
+ * Pendiente: cinta (.cinta > .pista#pista) para A4; #pista-txt para A5.
  */
 import Foto from './Foto.astro';
 import BotonWhatsApp from './BotonWhatsApp.astro';
@@ -15,15 +17,18 @@ const frase = inicio.frases[0];
   <div class="centro wrap">
     <p class="lado izq" style="--d:900ms">{inicio.ladoIzq}</p>
 
-    <h1 id="titulo-inicio" aria-label={`${r1} ${r2} ${frase}`}>
-      <span class="ln" style="--d:0ms"><i>{r1}</i></span>
-      <span class="ln" style="--d:160ms"><i>{r2}</i></span>
-      <span class="ln ult" style="--d:360ms"><i><span class="rot" id="rot">{frase}</span></i></span>
+    <h1 id="titulo-inicio" data-frases={JSON.stringify(inicio.frases)}>
+      <span class="sr-only">{`${r1} ${r2} ${frase}`}</span>
+      <span class="h1__vis" aria-hidden="true">
+        <span class="ln" style="--d:0ms"><i>{r1}</i></span>
+        <span class="ln" style="--d:160ms"><i>{r2}</i></span>
+        <span class="ln ult" style="--d:360ms"><i><span class="rot" id="rot">{frase}</span></i></span>
+      </span>
     </h1>
 
     <p class="lado der" id="pista-txt" style="--d:1000ms">{inicio.ladoDer}</p>
 
-    <div class="hero__accion">
+    <div class="hero__accion" style="--d:1100ms">
       <BotonWhatsApp />
     </div>
   </div>
@@ -61,9 +66,82 @@ const frase = inicio.frases[0];
     letter-spacing: -.02em;
     text-align: center;
   }
+  .h1__vis { display: block; }
   .ln { display: block; overflow: hidden; padding: .04em 0 .08em; }
   .ln > i { display: block; font-style: normal; }
-  .rot { display: inline-block; }
+  .rot { display: inline-block; white-space: nowrap; }
+
+  /* ───────── A3 · Entrada del titular (estado oculto solo con html.js) ───────── */
+  :global(.js) .ln > i { transform: translateY(108%); }
+  :global(.js) .ln.ult > i { opacity: 0; filter: blur(14px); }
+  :global(.js) .lado,
+  :global(.js) .hero__accion { opacity: 0; transform: translateY(14px); }
+
+  .hero.on .ln > i {
+    transform: none;
+    transition: transform 900ms var(--ease) var(--d);
+    will-change: transform;
+  }
+  .hero.on .ln.ult > i {
+    opacity: 1;
+    filter: blur(0);
+    transition:
+      transform 900ms var(--ease) var(--d),
+      filter 900ms var(--ease) var(--d),
+      opacity 600ms ease-out var(--d);
+    will-change: transform, filter, opacity;
+  }
+  .hero.on .lado,
+  .hero.on .hero__accion {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 600ms var(--ease) var(--d),
+      transform 600ms var(--ease) var(--d);
+  }
+  /* Al terminar: sin filter ni will-change */
+  .hero.on.listo .ln > i,
+  .hero.on.listo .ln.ult > i { filter: none; will-change: auto; }
+  :global(.lite) .ln.ult > i { filter: none !important; }
+
+  /* Respaldo: si el script del titular no arranca, todo aparece a los 4 s */
+  :global(.js) .hero:not(.on) .ln > i,
+  :global(.js) .hero:not(.on) .lado,
+  :global(.js) .hero:not(.on) .hero__accion { animation: hero-respaldo 1ms 4s forwards; }
+  @keyframes hero-respaldo { to { opacity: 1; transform: none; filter: none; } }
+
+  /* Frase que rota: sale completa con blur; la nueva entra letra por letra sin moverse */
+  .rot { transition: opacity 250ms ease-out, filter 250ms ease-out; }
+  .rot.sale { opacity: 0; filter: blur(12px); }
+  .rot :global(.le) {
+    display: inline-block;
+    white-space: pre;
+    animation: letra 480ms var(--ease) backwards;
+    animation-delay: calc(var(--k) * 32ms);
+  }
+  @keyframes letra {
+    from { opacity: 0; filter: blur(10px); }
+    to { opacity: 1; filter: blur(0); }
+  }
+  @keyframes letra-lite { from { opacity: 0; } }
+  :global(.lite) .rot.sale { filter: none; }
+  :global(.lite) .rot :global(.le) { animation-name: letra-lite; }
+
+  /* Menos movimiento: fundido corto, sin desplazamiento ni blur (y la frase no rota) */
+  @media (prefers-reduced-motion: reduce) {
+    :global(.js) .ln > i,
+    :global(.js) .ln.ult > i,
+    :global(.js) .lado,
+    :global(.js) .hero__accion { opacity: 0; transform: none; filter: none; }
+    .hero.on .ln > i,
+    .hero.on .ln.ult > i,
+    .hero.on .lado,
+    .hero.on .hero__accion {
+      opacity: 1;
+      transition: opacity var(--dur-corta) ease-out;
+      will-change: auto;
+    }
+  }
 
   .lado {
     margin: 0;
@@ -114,3 +192,53 @@ const frase = inicio.frases[0];
     .hero__accion { grid-column: 1 / -1; grid-row: 2; justify-self: center; order: 0; }
   }
 </style>
+
+<script>
+  import { reduce, entradaLista, repetirVisible, EVENTO_FRASE } from '../scripts/movimiento';
+
+  const hero = document.getElementById('inicio');
+  const h1 = hero?.querySelector('h1');
+  const rot = document.getElementById('rot');
+  const ult = hero?.querySelector<HTMLElement>('.ln.ult > i');
+
+  /** Arma la frase letra por letra (cada letra entra con 32 ms de diferencia). */
+  const letras = (texto: string) => {
+    const f = document.createDocumentFragment();
+    [...texto].forEach((c, k) => {
+      const s = document.createElement('span');
+      s.className = 'le';
+      s.style.setProperty('--k', String(k));
+      s.textContent = c;
+      f.append(s);
+    });
+    return f;
+  };
+
+  async function arrancar() {
+    if (!hero || !h1 || !rot || !ult) return;
+    await entradaLista;
+    hero.classList.add('on');
+
+    // Al terminar el último renglón se quitan filter y will-change
+    const listo = () => hero.classList.add('listo');
+    ult.addEventListener('transitionend', (e) => e.propertyName === 'transform' && listo(), { once: true });
+    setTimeout(listo, 360 + 900 + 100);
+
+    const frases: string[] = JSON.parse(h1.dataset.frases || '[]');
+    if (reduce || frases.length < 2) return; // con menos movimiento la frase no rota
+
+    let i = 0;
+    repetirVisible(hero, 2600, () => {
+      rot.classList.add('sale');
+      setTimeout(() => {
+        i = (i + 1) % frases.length;
+        const texto = frases[i];
+        rot.replaceChildren(letras(texto));
+        rot.classList.remove('sale');
+        document.dispatchEvent(new CustomEvent(EVENTO_FRASE, { detail: { texto } }));
+      }, 260);
+    });
+  }
+
+  arrancar();
+</script>
