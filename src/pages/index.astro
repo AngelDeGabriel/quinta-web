@@ -1,5 +1,6 @@
 ---
 import Base from '../layouts/Base.astro';
+import Entrada from '../components/Entrada.astro';
 import Nav from '../components/Nav.astro';
 import Hero from '../components/Hero.astro';
 import BandaLugar from '../components/BandaLugar.astro';
@@ -19,7 +20,8 @@ import { seo } from '../data/sitio';
 <Base titulo={seo.titulo} descripcion={seo.descripcion}>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <!-- 0 · Entrada: la cortina ondulada (#intro) se monta aquí en la rama anim/cortina-entrada -->
+  <!-- 0 · Entrada (A2): cortina ondulada -->
+  <Entrada />
 
   <Nav />
 

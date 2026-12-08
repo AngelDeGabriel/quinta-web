@@ -1,0 +1,114 @@
+---
+/**
+ * 0 · Entrada (A2): pantalla Noche con "LA" que late y un telón Cal con borde de ola que sube.
+ * Solo existe con html.js.intro (lo decide el script de <head>: una vez por pestaña, o con ?intro).
+ * Al empezar el fundido avisa "entrada:lista" (A3 arranca ahí); al final se borra del DOM.
+ */
+import { monograma } from '../data/sitio';
+---
+
+<!-- CSS crítico en el HTML inicial: la cortina se pinta desde el primer cuadro -->
+<style is:inline>
+  #intro { display: none; }
+  html.js.intro { overflow: hidden; }
+  .js.intro #intro {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    background: var(--noche);
+  }
+  .intro__mono {
+    font: 400 clamp(4rem, 9vw, 6.5rem)/1 var(--serif);
+    color: var(--foco);
+    letter-spacing: .01em;
+    animation: intro-late 1.4s var(--ease) infinite alternate;
+  }
+  @keyframes intro-late { from { opacity: .35; } to { opacity: 1; } }
+
+  /* Telón: mide 120 % para que nunca se vea una franja abajo */
+  #telon {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 120%;
+    transform: translateY(100%);
+  }
+  #telon svg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 200%;
+    max-width: none;
+    height: 62px;
+  }
+  #telon path { fill: var(--cal); }
+  .telon__cuerpo { position: absolute; inset: 60px 0 0; background: var(--cal); }
+
+  #intro.sube #telon {
+    transform: translateY(0);
+    transition: transform 1000ms var(--ease);
+    will-change: transform;
+  }
+  #intro.sube #telon svg {
+    transform: translateX(-50%);
+    transition: transform 1000ms linear;
+    will-change: transform;
+  }
+  #intro.fuera {
+    opacity: 0;
+    transition: opacity var(--dur-corta) ease-out;
+    pointer-events: none;
+  }
+
+  /* Menos movimiento: sin telón; solo "LA" quieto y el fundido */
+  @media (prefers-reduced-motion: reduce) {
+    .intro__mono { animation: none; }
+    #telon { display: none; }
+  }
+</style>
+
+<div id="intro" aria-hidden="true">
+  <span class="intro__mono">{monograma}</span>
+  <div id="telon">
+    <svg viewBox="0 0 2400 62" preserveAspectRatio="none" focusable="false">
+      <path d="M0 40 C200 0 400 0 600 30 S1000 62 1200 40 S1600 0 1800 30 S2200 62 2400 40 V62 H0Z"></path>
+    </svg>
+    <div class="telon__cuerpo"></div>
+  </div>
+</div>
+
+
+<script>
+  import { reduce, esperar, avisarEntradaLista } from '../scripts/movimiento';
+
+  const html = document.documentElement;
+  const intro = document.getElementById('intro');
+
+  /** Espera hasta t ms contados desde el inicio de la carga (no suma espera si ya pasó). */
+  const hasta = (t: number) => esperar(t - performance.now());
+
+  async function correr(el: HTMLElement) {
+    if (reduce) {
+      await hasta(400);
+    } else {
+      // Mínimo 600 ms o hasta que estén las fuentes; nunca más de 1500 ms
+      await Promise.race([Promise.all([hasta(600), document.fonts.ready]), hasta(1500)]);
+      if (!el.isConnected) return; // el seguro de <head> ya la quitó
+      el.classList.add('sube');
+      await esperar(950); // como la demo: el fundido empieza con el panel casi arriba
+    }
+    if (!el.isConnected) return;
+    el.classList.add('fuera');
+    avisarEntradaLista(); // al INICIO del fundido, como la demo
+    await esperar(250);
+    el.remove();
+    html.classList.remove('intro'); // regresa el scroll
+  }
+
+  if (intro && html.classList.contains('js') && html.classList.contains('intro')) correr(intro);
+  else intro?.remove();
+</script>

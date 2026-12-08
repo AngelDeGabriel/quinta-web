@@ -58,7 +58,7 @@ Pesos: 🟢 ligera · 🟡 media. El número "A#" es el orden de rama del traspa
 - Botón flotante de WhatsApp abajo a la derecha (44 px mínimo), visible después del inicio.
 - Sin rastro de fotos ni foto que sigue al cursor (no hay mouse).
 - Marco: foto en lugar de video. Acordeón: carrusel con scroll-snap.
-- Modo lite (táctil, <820 px, ≤4 GB, ≤4 núcleos): sin blur.
+- Modo lite: solo equipos débiles (deviceMemory <= 4 o hardwareConcurrency <= 4); los celulares buenos conservan el blur. En lite: sin blur.
 
 ## 4. Orden de construcción en Claude Code
 1. Rama `base`: proyecto Astro, tokens, fuentes, todas las secciones con contenido y sin animación. Botón de WhatsApp funcionando.

@@ -5,6 +5,7 @@ import '@fontsource/instrument-serif/latin-400-italic.css';
 import '@fontsource/instrument-sans/latin-400.css';
 import '@fontsource/instrument-sans/latin-500.css';
 import '@fontsource/instrument-sans/latin-600.css';
+import serifLatin from '@fontsource/instrument-serif/files/instrument-serif-latin-400-normal.woff2?url';
 import '../styles/tokens.css';
 import '../styles/global.css';
 
@@ -31,15 +32,35 @@ const imagenAbs = Astro.site ? new URL(imagen, Astro.site) : undefined;
     {canonica && <link rel="canonical" href={canonica} />}
     <meta name="theme-color" content="#EEEBE4" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="preload" href={serifLatin} as="font" type="font/woff2" crossorigin />
 
-    <!-- Movimiento: .js activa los estados ocultos antes del primer pintado.
-         Si revelar() no arranca en 2.5 s (marca html.mov), se quita .js y todo se ve. -->
+    <!-- Movimiento, antes del primer pintado:
+         · .js activa los estados ocultos (A1) y la cortina (A2).
+         · .intro: la cortina sale una vez por pestaña (sessionStorage) o siempre con ?intro.
+         · Seguro: si revelar() no arranca en 2.5 s (marca html.mov), se quita .js, se quita
+           la cortina y se avisa "entrada:lista"; todo se ve normal. -->
     <script is:inline>
       (function () {
         var h = document.documentElement;
         h.classList.add('js');
+        try {
+          var forzar = new URLSearchParams(location.search).has('intro');
+          if (forzar || !sessionStorage.getItem('quinta-intro')) {
+            h.classList.add('intro');
+            sessionStorage.setItem('quinta-intro', '1');
+          }
+        } catch (e) {
+          h.classList.add('intro');
+        }
         setTimeout(function () {
-          if (!h.classList.contains('mov')) h.classList.remove('js');
+          if (h.classList.contains('mov')) return;
+          h.classList.remove('js', 'intro');
+          var cortina = document.getElementById('intro');
+          if (cortina) cortina.remove();
+          if (!h.classList.contains('entrada-lista')) {
+            h.classList.add('entrada-lista');
+            document.dispatchEvent(new Event('entrada:lista'));
+          }
         }, 2500);
       })();
     </script>
