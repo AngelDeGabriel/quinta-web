@@ -3,7 +3,9 @@
  * 2 · Inicio.
  * A3: los renglones (.ln > i) suben al llegar "entrada:lista"; la frase (.rot) rota cada 2.6 s
  *     letra por letra y avisa "frase:cambio" (A5 lo usa). Lectores de pantalla: texto fijo en .sr-only.
- * Pendiente: cinta (.cinta > .pista#pista) para A4; #pista-txt para A5.
+ * A4: la cinta (.pista) va duplicada (copias aria-hidden + inert) y corre de 0 a -50% en 40 s;
+ *     se pausa con el mouse, con foco de teclado, fuera de vista y con el botón de pausa.
+ * Pendiente: #pista-txt para A5.
  */
 import Foto from './Foto.astro';
 import BotonWhatsApp from './BotonWhatsApp.astro';
@@ -33,10 +35,22 @@ const frase = inicio.frases[0];
     </div>
   </div>
 
-  <div class="cinta" role="region" aria-label="Fotos de eventos (desplazable)" tabindex="0">
+  <div class="cinta" role="region" aria-label="Fotos de eventos" tabindex="0">
     <div class="pista" id="pista">
       {inicio.cinta.map((f, i) => <Foto dato={f} prioridad={i < 3} sizes="(max-width: 820px) 70vw, 24vw" />)}
+      {/* Copias para el bucle: ocultas a lectores de pantalla y sin foco */}
+      {inicio.cinta.map((f) => <Foto dato={f} decorativa class="copia" inert sizes="(max-width: 820px) 70vw, 24vw" />)}
     </div>
+    <button class="cinta__pausa" id="cinta-pausa" type="button" aria-pressed="false" hidden>
+      <span class="sr-only">Pausar la cinta de fotos</span>
+      <svg class="ico-pausa" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect>
+        <rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect>
+      </svg>
+      <svg class="ico-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+        <path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7Z"></path>
+      </svg>
+    </button>
   </div>
 </section>
 
@@ -107,7 +121,8 @@ const frase = inicio.frases[0];
   /* Respaldo: si el script del titular no arranca, todo aparece a los 4 s */
   :global(.js) .hero:not(.on) .ln > i,
   :global(.js) .hero:not(.on) .lado,
-  :global(.js) .hero:not(.on) .hero__accion { animation: hero-respaldo 1ms 4s forwards; }
+  :global(.js) .hero:not(.on) .hero__accion,
+  :global(.js) .hero:not(.on) .cinta { animation: hero-respaldo 1ms 4s forwards; }
   @keyframes hero-respaldo { to { opacity: 1; transform: none; filter: none; } }
 
   /* Frase que rota: sale completa con blur; la nueva entra letra por letra sin moverse */
@@ -132,11 +147,14 @@ const frase = inicio.frases[0];
     :global(.js) .ln > i,
     :global(.js) .ln.ult > i,
     :global(.js) .lado,
-    :global(.js) .hero__accion { opacity: 0; transform: none; filter: none; }
+    :global(.js) .hero__accion,
+    :global(.js) .cinta { opacity: 0; transform: none; filter: none; }
+    .pista :global(.copia) { display: none; }
     .hero.on .ln > i,
     .hero.on .ln.ult > i,
     .hero.on .lado,
-    .hero.on .hero__accion {
+    .hero.on .hero__accion,
+    .hero.on .cinta {
       opacity: 1;
       transition: opacity var(--dur-corta) ease-out;
       will-change: auto;
@@ -153,23 +171,81 @@ const frase = inicio.frases[0];
   .hero__accion { order: 3; }
   .lado.der { order: 4; }
 
-  /* Cinta: en esta rama se desplaza a mano (A4 la vuelve infinita) */
+  /* ───────── A4 · Cinta ─────────
+     Sin JS o con menos movimiento: quieta, desplazable a mano y sin copias.
+     Con movimiento: bucle de 0 a -50% en 40 s. Cada foto lleva margin-right (no gap)
+     para que la mitad de la pista mida exactamente un juego de 8 y el bucle no brinque. */
   .cinta {
+    position: relative;
     overflow-x: auto;
     scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--margen); /* el imán respeta el margen de la primera foto */
     scrollbar-width: thin;
     padding-bottom: 6px;
   }
   .pista {
     display: flex;
-    gap: 8px;
     width: max-content;
     padding-inline: var(--margen);
   }
   .pista :global(.ph) {
     width: clamp(240px, 24vw, 360px);
+    width: clamp(240px, round(down, 24vw, 1px), 360px); /* px enteros: el cuadro final del bucle es idéntico al primero */
     flex: none;
+    margin-right: 8px;
     scroll-snap-align: start;
+  }
+  :global(html:not(.js)) .pista :global(.copia) { display: none; }
+
+  /* Entrada con el titular: sube y aparece a los 1300 ms de .on (como la demo) */
+  :global(.js) .cinta { opacity: 0; transform: translateY(60px); }
+  .hero.on .cinta {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 800ms var(--ease) 1300ms,
+      transform 800ms var(--ease) 1300ms;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .cinta { overflow: hidden; scroll-snap-type: none; padding-bottom: 0; }
+    :global(.js) .pista { padding-inline: 0; }
+    .hero.on .pista { animation: corre 40s linear infinite; }
+    /* Pausas: fuera de vista (.pausa), botón (.detenida) y foco de teclado en la cinta */
+    .cinta.pausa .pista,
+    .cinta.detenida .pista,
+    .cinta:focus-visible .pista { animation-play-state: paused; }
+  }
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) {
+    .cinta:hover .pista { animation-play-state: paused; }
+  }
+  @keyframes corre { to { transform: translateX(-50%); } }
+
+  /* Botón de pausa (WCAG 2.2.2): discreto, 44 px, ícono pausa/play */
+  .cinta__pausa {
+    position: absolute;
+    right: var(--margen);
+    bottom: 10px;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--toque);
+    height: var(--toque);
+    padding: 0;
+    border: 1px solid var(--linea);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--cal) 92%, transparent);
+    color: var(--selva);
+    box-shadow: 0 6px 16px -10px #111914a6;
+    cursor: pointer;
+  }
+  .cinta__pausa[hidden] { display: none; }
+  .cinta__pausa svg { width: 16px; height: 16px; fill: currentColor; }
+  .cinta__pausa .ico-play,
+  .cinta__pausa[aria-pressed='true'] .ico-pausa { display: none; }
+  .cinta__pausa[aria-pressed='true'] .ico-play { display: block; }
+  @media (hover: hover) and (pointer: fine) {
+    .cinta__pausa:hover { background: var(--cal); }
   }
 
   /* Escritorio: textos a los lados del titular, como en la demo */
@@ -194,7 +270,7 @@ const frase = inicio.frases[0];
 </style>
 
 <script>
-  import { reduce, entradaLista, repetirVisible, EVENTO_FRASE } from '../scripts/movimiento';
+  import { reduce, entradaLista, repetirVisible, observarVisible, EVENTO_FRASE } from '../scripts/movimiento';
 
   const hero = document.getElementById('inicio');
   const h1 = hero?.querySelector('h1');
@@ -241,4 +317,17 @@ const frase = inicio.frases[0];
   }
 
   arrancar();
+
+  // A4 · Cinta: pausa fuera de vista y botón de pausa (con menos movimiento la cinta ya está quieta)
+  const cinta = hero?.querySelector<HTMLElement>('.cinta');
+  const boton = document.getElementById('cinta-pausa');
+  if (hero && cinta && boton && !reduce) {
+    boton.hidden = false;
+    boton.addEventListener('click', () => {
+      const detenida = boton.getAttribute('aria-pressed') !== 'true';
+      boton.setAttribute('aria-pressed', String(detenida));
+      cinta.classList.toggle('detenida', detenida);
+    });
+    observarVisible(hero, (visible) => cinta.classList.toggle('pausa', !visible));
+  }
 </script>
