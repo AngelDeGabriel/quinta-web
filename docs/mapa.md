@@ -11,7 +11,7 @@ Skills usadas: web-desde-cero, estructuras-web-profesionales, rendimiento-animac
   Número de prueba: `521 000 000 0000` (variable única en `src/data/sitio.ts`).
 - **Capacidad:** salón techado 250 personas, jardín 400. (La demo decía "Hasta 300": se cambia a "Hasta 400 invitados".)
 - **Aviso visible en el pie:** "Sitio de demostración de OBSI. Negocio, fotos y opiniones de ejemplo."
-- **Stack:** Astro + Netlify. Una sola página (`index.astro`), cada sección es un componente.
+- **Stack:** Astro, sitio estático. Una sola página (`index.astro`), cada sección es un componente.
 
 ## 1. Marca (sale de la demo aprobada del Lab)
 | Variable | Color | Uso |
@@ -71,4 +71,3 @@ Mientras tanto: recuadros con borde punteado que dicen qué foto va.
 ## 6. Dudas resueltas (8 dic)
 1. WhatsApp de prueba: 521 000 000 0000, en una sola variable.
 2. Precios de ejemplo con la etiqueta "precio de ejemplo".
-3. Netlify: quinta-almendros-obsi.netlify.app
