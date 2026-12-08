@@ -58,6 +58,50 @@ export const entradaLista: Promise<void> = new Promise((resolver) => {
   document.addEventListener(EVENTO_ENTRADA, () => resolver(), { once: true });
 });
 
+/* ───────── repetirVisible: algo que se repite solo mientras se ve ───────── */
+
+/** Evento del titular (A3) cuando entra una frase nueva. detail: { texto }. A5 lo usa. */
+export const EVENTO_FRASE = 'frase:cambio';
+
+/**
+ * Llama fn cada `ms` mientras la pestaña está visible y `el` está en pantalla.
+ * Nunca se amontonan: al pausar se cancela la espera, y al volver se cuentan `ms` completos.
+ * Devuelve una función para detenerlo.
+ */
+export function repetirVisible(el: Element, ms: number, fn: () => void): () => void {
+  let enPantalla = false;
+  let activo = true;
+  let espera = 0;
+
+  const puede = () => activo && enPantalla && document.visibilityState === 'visible';
+  const programar = () => {
+    clearTimeout(espera);
+    espera = 0;
+    if (!puede()) return;
+    espera = window.setTimeout(() => {
+      espera = 0;
+      if (!puede()) return;
+      fn();
+      programar();
+    }, ms);
+  };
+
+  const io = new IntersectionObserver(([e]) => {
+    if (e.isIntersecting === enPantalla) return;
+    enPantalla = e.isIntersecting;
+    programar();
+  });
+  io.observe(el);
+  document.addEventListener('visibilitychange', programar);
+
+  return () => {
+    activo = false;
+    clearTimeout(espera);
+    io.disconnect();
+    document.removeEventListener('visibilitychange', programar);
+  };
+}
+
 /* ───────── revelar: aparece una sola vez al entrar en pantalla ───────── */
 
 /**
