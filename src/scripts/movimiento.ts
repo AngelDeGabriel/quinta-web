@@ -29,6 +29,35 @@ if (reduce) html.classList.add('reduce');
 /** Limita v entre 0 y 1. */
 export const limitar = (v: number) => Math.min(1, Math.max(0, v));
 
+/** Espera ms milisegundos (0 o negativo: al siguiente turno). */
+export const esperar = (ms: number) => new Promise<void>((r) => setTimeout(r, Math.max(0, ms)));
+
+/* ───────── Entrada (A2): cuándo puede arrancar lo demás ───────── */
+
+/** Evento que dispara la cortina al empezar su fundido. */
+export const EVENTO_ENTRADA = 'entrada:lista';
+
+/**
+ * Avisa una sola vez que la entrada terminó (o que no hay).
+ * La marca html.entrada-lista evita avisos dobles (cortina + seguro de <head>).
+ */
+export function avisarEntradaLista() {
+  if (html.classList.contains('entrada-lista')) return;
+  html.classList.add('entrada-lista');
+  document.dispatchEvent(new Event(EVENTO_ENTRADA));
+}
+
+/**
+ * Se resuelve cuando la página ya puede animarse: al empezar el fundido de la cortina,
+ * o de inmediato si no hay cortina (sin JS al cargar, ya vista en esta pestaña, o ya avisó).
+ * Uso en A3: `await entradaLista;`
+ */
+export const entradaLista: Promise<void> = new Promise((resolver) => {
+  const hayCortina = html.classList.contains('intro') && document.getElementById('intro');
+  if (!hayCortina || html.classList.contains('entrada-lista')) return resolver();
+  document.addEventListener(EVENTO_ENTRADA, () => resolver(), { once: true });
+});
+
 /* ───────── revelar: aparece una sola vez al entrar en pantalla ───────── */
 
 /**
