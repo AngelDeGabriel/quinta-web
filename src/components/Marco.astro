@@ -3,8 +3,11 @@
  * 4 · Marco → monograma. En esta rama: recuadro 16:9 quieto entre dos corchetes.
  * Listo para A7: .pin, #mTit, .fr#fr, .media#media, .br (l/r/oro), .mono, #mLema,
  * .scat.atras#scatA y .scat.frente#scat (16 fotos, ocultas hasta A7), .galt.
+ * Video: la foto de respaldo siempre está; en escritorio (sin "menos movimiento" ni ahorro de datos)
+ * el video de 12 s se carga al verse, aparece encima al empezar y se pausa fuera de vista o con el botón.
  */
 import Foto from './Foto.astro';
+import BotonPausa from './BotonPausa.astro';
 import { marco, galeria, nombre, monograma } from '../data/sitio';
 
 /* Posición de cada foto dispersa para A7: [izquierda %, ancho vw] (de la demo) */
@@ -23,7 +26,9 @@ const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
 
     <div class="fr" id="fr">
       <div class="media" id="media">
-        <Foto dato={marco.video} tipo="Video" relleno />
+        <Foto dato={marco.video} relleno sizes="(max-width: 820px) 90vw, 820px" anchos={[480, 820, 1200, 1640]} />
+        <video class="media__video" id="mVideo" data-src={marco.videoSrc} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        <BotonPausa class="media__pausa" id="mPausa" etiqueta="Pausar el video" />
       </div>
       <i class="br l" aria-hidden="true"></i>
       <i class="br r" aria-hidden="true"></i>
@@ -64,6 +69,21 @@ const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
     margin-block: var(--esp-4);
   }
   .media { position: absolute; inset: 0; }
+  .media__video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity var(--dur-media) ease-out;
+  }
+  .media__video.listo { opacity: 1; }
+  .media__pausa {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+  }
   .br {
     position: absolute;
     top: -7%;
@@ -104,3 +124,39 @@ const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
     font: 500 .9375rem var(--sans);
   }
 </style>
+
+<script>
+  import { reduce, observarVisible } from '../scripts/movimiento';
+
+  const video = document.getElementById('mVideo') as HTMLVideoElement | null;
+  const boton = document.getElementById('mPausa');
+  const ahorro = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+
+  // Celular, "menos movimiento" o ahorro de datos: se queda la foto de respaldo y el video ni se descarga
+  if (video && boton && !reduce && !ahorro && matchMedia('(min-width: 820px)').matches) {
+    let detenido = false;
+    let visible = false;
+
+    const intentar = () => {
+      if (!visible || detenido) return video.pause();
+      if (!video.src) video.src = video.dataset.src || '';
+      video.play().catch(() => {}); // si el navegador no deja reproducir, queda la foto
+    };
+
+    video.addEventListener('playing', () => {
+      video.classList.add('listo');
+      boton.hidden = false;
+    }, { once: true });
+
+    boton.addEventListener('click', () => {
+      detenido = !detenido;
+      boton.setAttribute('aria-pressed', String(detenido));
+      intentar();
+    });
+
+    observarVisible(video, (v) => {
+      visible = v;
+      intentar();
+    });
+  }
+</script>

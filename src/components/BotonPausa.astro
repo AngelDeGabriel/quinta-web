@@ -1,0 +1,53 @@
+---
+/**
+ * Botón de pausa (WCAG 2.2.2) para lo que se mueve solo: la cinta (A4) y el video del marco.
+ * Discreto, 44 px, ícono pausa/play; el texto es solo para lectores de pantalla.
+ * Nace oculto: el script del componente que lo usa lo muestra y cambia aria-pressed.
+ * La posición la pone quien lo usa (con su clase).
+ */
+interface Props {
+  id: string;
+  /** Texto para lectores de pantalla, p. ej. "Pausar la cinta de fotos". */
+  etiqueta: string;
+  class?: string;
+  [atributo: string]: unknown;
+}
+
+const { id, etiqueta, class: clase, ...resto } = Astro.props;
+---
+
+<button class:list={['pausa', clase]} id={id} type="button" aria-pressed="false" hidden {...resto}>
+  <span class="sr-only">{etiqueta}</span>
+  <svg class="ico-pausa" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <rect x="3.5" y="2.5" width="3" height="11" rx="1"></rect>
+    <rect x="9.5" y="2.5" width="3" height="11" rx="1"></rect>
+  </svg>
+  <svg class="ico-play" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    <path d="M4.5 2.8v10.4a.8.8 0 0 0 1.2.7l8.3-5.2a.8.8 0 0 0 0-1.4L5.7 2.1a.8.8 0 0 0-1.2.7Z"></path>
+  </svg>
+</button>
+
+<style>
+  .pausa {
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: var(--toque);
+    height: var(--toque);
+    padding: 0;
+    border: 1px solid var(--linea);
+    border-radius: 50%;
+    background: color-mix(in srgb, var(--cal) 92%, transparent);
+    color: var(--selva);
+    box-shadow: 0 6px 16px -10px #111914a6;
+    cursor: pointer;
+  }
+  .pausa[hidden] { display: none; }
+  .pausa svg { width: 16px; height: 16px; fill: currentColor; }
+  .ico-play,
+  .pausa[aria-pressed='true'] .ico-pausa { display: none; }
+  .pausa[aria-pressed='true'] .ico-play { display: block; }
+  @media (hover: hover) and (pointer: fine) {
+    .pausa:hover { background: var(--cal); }
+  }
+</style>

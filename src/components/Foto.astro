@@ -5,7 +5,7 @@
  *
  * Uso:
  *   <Foto dato={{ texto: 'Novios en el jardín', aspecto: '4/5' }} />
- *   <Foto dato={{ texto: '…', aspecto: '4/5', imagen: novios }} alt="…" />
+ *   <Foto dato={{ texto: '…', aspecto: '4/5', imagen: novios, alt: '…', posicion: 'center 30%' }} />
  *
  * La clase .ph se conserva porque las animaciones del Lab la usan.
  */
@@ -14,7 +14,7 @@ import type { FotoDato } from '../data/sitio';
 
 interface Props {
   dato: FotoDato;
-  /** Texto alternativo de la foto real. Por omisión, el texto del dato. */
+  /** Texto alternativo de la foto real. Por omisión, dato.alt y luego el texto del dato. */
   alt?: string;
   /** "Foto" o "Video" en el recuadro de espera. */
   tipo?: 'Foto' | 'Video';
@@ -46,7 +46,7 @@ const {
   ...resto
 } = Astro.props;
 
-const { texto, aspecto, imagen } = dato;
+const { texto, aspecto, imagen, posicion } = dato;
 const etiqueta = `${tipo} ${aspecto.replace('/', ':')} · ${texto}`;
 const estilo = [relleno ? '' : `aspect-ratio:${aspecto}`, style].filter(Boolean).join(';');
 const widths = imagen ? anchos.filter((w) => w < imagen.width).concat(imagen.width) : [];
@@ -69,12 +69,13 @@ const a11y: astroHTML.JSX.HTMLAttributes = decorativa
     imagen ? (
       <Image
         src={imagen}
-        alt={decorativa ? '' : (alt ?? texto)}
+        alt={decorativa ? '' : (alt ?? dato.alt ?? texto)}
         widths={widths}
         sizes={sizes}
         loading={prioridad ? 'eager' : 'lazy'}
         decoding="async"
         fetchpriority={prioridad ? 'high' : undefined}
+        style={posicion ? `object-position:${posicion}` : undefined}
       />
     ) : (
       <span class="foto__texto" aria-hidden="true">{etiqueta}</span>

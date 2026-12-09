@@ -26,6 +26,7 @@ Cada tag apunta al **merge** de esa animación en `main`, así que regresar a un
 | `v0.3-cortina-entrada` | A2: cortina ondulada de entrada (una vez por pestaña; `?intro` para verla de nuevo) y la promesa `entradaLista`. |
 | `v0.4-hero-titular` | A3: renglones del titular que suben, frase que rota letra por letra (evento `frase:cambio`), textos laterales y botón que aparecen. |
 | `v0.5-hero-cinta` | A4: cinta de fotos infinita (40 s) con pausa por mouse, teclado, fuera de vista y botón de pausa. |
+| `v0.6-fotos-reales` | Fotos reales del cliente en todas las secciones (WebP con srcset, sin EXIF), video de 12 s en el marco con foto de respaldo y botón de pausa, e imagen para compartir. |
 
 *(Se agrega un renglón con cada animación nueva: `v0.2-curva-y-revelado`, `v0.3-cortina-entrada`, …)*
 
