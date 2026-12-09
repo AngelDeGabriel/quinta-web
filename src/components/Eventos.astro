@@ -1,10 +1,26 @@
 ---
 /**
- * 6 · Eventos (galería acordeón). En esta rama: 5 paneles en fila (escritorio)
- * y carrusel con scroll-snap (celular), sin animar. Listo para A9: .acc#acc > .p (.act en el primero).
+ * 6 · Eventos (galería acordeón, A9).
+ *
+ * Sin JS, con "menos movimiento" o en celular: 5 paneles iguales en fila (escritorio) o carrusel con
+ * scroll-snap (< 820 px), con su texto visible y sin movimiento.
+ * A9 (clase .anima, la pone el script en escritorio): el panel con mouse, clic o foco se abre
+ * (5 partes de 9) y los demás se angostan, como la demo, pero sin animar el ancho:
+ *   - Los 5 paneles miden lo que el abierto y se enciman de izquierda a derecha; al abrir uno solo se
+ *     deslizan (translateX) los de su derecha. Cada panel lleva al inicio la franja de 10 px del hueco
+ *     y dos esquinas (radial-gradient) que redondean al de atrás.
+ *   - La foto se centra en la parte visible con translateX y scale (sin deformarse); zoom 1.15 en los cerrados.
+ *   - Al abrirse, la foto se enfoca: blur 10 px → 0 y opacidad .6 → 1 en 450 ms. En lite, en lugar del
+ *     blur se desvanece encima una miniatura de la misma foto (solo opacity).
  */
+import { getImage } from 'astro:assets';
 import Foto from './Foto.astro';
 import { eventos } from '../data/sitio';
+
+/* Miniatura de 32 px de cada foto: se ve borrosa al estirarla (enfoque en modo lite) */
+const minis = await Promise.all(
+  eventos.map((e) => (e.foto.imagen ? getImage({ src: e.foto.imagen, width: 32, format: 'webp' }).then((r) => r.src) : undefined)),
+);
 ---
 
 <section class="sec" id="eventos" aria-labelledby="titulo-eventos">
@@ -14,15 +30,22 @@ import { eventos } from '../data/sitio';
       <p class="nota">Fiestas de ejemplo para la demo.</p>
     </div>
 
-    <div class="acc" id="acc" role="region" aria-label="Fiestas (desplazable en celular)" tabindex="0">
+    <div class="acc" id="acc" role="region" aria-label="Fiestas">
       {
         eventos.map((e, i) => (
-          <figure class:list={['p', { act: i === 0 }]}>
-            <Foto dato={e.foto} relleno sizes="(max-width: 820px) 80vw, 20vw" />
-            <figcaption class="cap">
-              <b>{e.nombre}</b>
-              <small>{e.detalle}</small>
-            </figcaption>
+          <figure class:list={['p', { act: i === 0 }]} tabindex="0" style={`--i:${i}`}>
+            <div class="ven">
+              <div class="cuadro">
+                <Foto dato={e.foto} relleno sizes="(max-width: 820px) 80vw, 45vw" />
+                {minis[i] && (
+                  <img class="mini" data-src={minis[i]} alt="" aria-hidden="true" style={e.foto.posicion ? `object-position:${e.foto.posicion}` : undefined} />
+                )}
+              </div>
+              <figcaption class="cap">
+                <b>{e.nombre}</b>
+                <small>{e.detalle}</small>
+              </figcaption>
+            </div>
           </figure>
         ))
       }
@@ -33,7 +56,7 @@ import { eventos } from '../data/sitio';
 <style>
   .cabeza { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0 var(--esp-5); }
 
-  /* Celular: carrusel con scroll-snap */
+  /* ───────── Quieto · celular: carrusel con scroll-snap ───────── */
   .acc {
     display: flex;
     gap: 10px;
@@ -49,13 +72,29 @@ import { eventos } from '../data/sitio';
     flex: 0 0 78%;
     height: 420px;
     margin: 0;
-    border-radius: 6px;
-    overflow: hidden;
     scroll-snap-align: start;
     contain: layout paint;
+  }
+  .p:focus-visible { outline: none; }
+  .ven {
+    position: absolute;
+    inset: 0;
+    border-radius: 6px;
+    overflow: hidden;
     background: var(--papel);
   }
-  .p :global(.foto--espera) { align-items: start; padding-top: var(--esp-6); }
+  .cuadro { position: absolute; inset: 0; }
+  .cuadro :global(.foto) { border-radius: 0; }
+  .mini {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .ven :global(.foto--espera) { align-items: start; padding-top: var(--esp-6); }
   .cap {
     position: absolute;
     inset: auto 0 0;
@@ -66,15 +105,138 @@ import { eventos } from '../data/sitio';
   .cap b { display: block; font: 400 1.75rem/1.1 var(--serif); }
   .cap small { font-size: .875rem; color: var(--gris-claro); }
 
-  /* Escritorio: los 5 paneles en fila, mismo ancho */
+  /* Foco: anillo dentro del borde de la foto (el carrusel y el acordeón recortan lo de fuera) */
+  .ven::after {
+    content: '';
+    position: absolute;
+    inset: 5px;
+    border: 2px solid var(--cal);
+    border-radius: 4px;
+    box-shadow: 0 0 0 2px var(--selva);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .p:focus-visible .ven::after { opacity: 1; }
+
+  /* ───────── Quieto · escritorio: los 5 paneles en fila, mismo ancho ───────── */
   @media (min-width: 820px) {
     .acc {
       overflow: visible;
       margin-inline: 0;
       padding: 0;
-      height: clamp(360px, 42vw, 540px);
+      height: clamp(360px, 50vw, 540px);
     }
     .p { flex: 1 1 0; height: auto; }
     .cap b { font-size: clamp(1.25rem, 1.8vw, 1.75rem); }
   }
+
+  /* ───────── A9 · Acordeón (.anima) ─────────
+     u = una parte de 9 del ancho útil; el abierto mide 5u. Cada panel empieza 16 px antes de su lugar:
+     6 px para las esquinas del panel de atrás y 10 px de hueco. */
+  .acc.anima {
+    --u: calc((100cqw - 40px) / 9);
+    display: block;
+    position: relative;
+    container-type: inline-size;
+    overflow: hidden;
+    border-radius: 6px;
+  }
+  .anima .p {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -16px;
+    width: calc(var(--u) * 5 + 16px);
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 0 100%, #0000 5.5px, var(--cal) 6px) 0 0 / 6px 6px no-repeat,
+      radial-gradient(circle at 0 0, #0000 5.5px, var(--cal) 6px) 0 100% / 6px 6px no-repeat,
+      linear-gradient(var(--cal), var(--cal)) 6px 0 / 10px 100% no-repeat;
+    transform: translateX(calc(var(--i) * (var(--u) + 10px)));
+    transition: transform 650ms var(--ease);
+  }
+  .anima .p.tras { transform: translateX(calc(var(--i) * (var(--u) + 10px) + var(--u) * 4)); }
+  .anima .ven {
+    left: 16px;
+    pointer-events: auto;
+    cursor: pointer;
+    background: var(--cal);
+  }
+  /* La foto, centrada en la parte visible del panel cerrado (u de 5u) y con zoom 1.15 */
+  .anima .cuadro {
+    transform: translateX(-40%) scale(1.15);
+    transition: transform 650ms var(--ease);
+  }
+  .anima .act .cuadro { transform: none; }
+
+  .anima .cap {
+    opacity: 0;
+    transform: translateY(12px);
+    transition: opacity 250ms ease-out, transform 300ms var(--ease);
+  }
+  .anima .act .cap { opacity: 1; transform: none; transition-delay: 250ms; }
+  .anima .cap b { font-size: 1.875rem; }
+
+  /* will-change solo con la sección en pantalla */
+  .anima.mueve .p,
+  .anima.mueve .cuadro { will-change: transform; }
 </style>
+
+<script>
+  import { reduce, lite, observarVisible } from '../scripts/movimiento';
+
+  const acc = document.getElementById('acc');
+  const escritorio = matchMedia('(min-width: 820px)');
+
+  if (acc && !reduce) {
+    const paneles = [...acc.querySelectorAll<HTMLElement>('.p')];
+    const enfoques = new Map<HTMLElement, Animation[]>();
+    const facil = 'cubic-bezier(.22, 1, .36, 1)';
+
+    // En lite, el enfoque es la miniatura que se desvanece: se pide solo entonces
+    if (lite) acc.querySelectorAll<HTMLImageElement>('.mini').forEach((m) => (m.src = m.dataset.src || ''));
+
+    const enfocar = (p: HTMLElement) => {
+      enfoques.get(p)?.forEach((a) => a.cancel());
+      const cuadro = p.querySelector<HTMLElement>('.cuadro');
+      const mini = p.querySelector<HTMLElement>('.mini');
+      if (!cuadro) return;
+      const anims = lite
+        ? [
+            cuadro.animate([{ opacity: 0.6 }, { opacity: 1 }], { duration: 450, easing: facil }),
+            ...(mini ? [mini.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 450, easing: facil })] : []),
+          ]
+        : [cuadro.animate([{ filter: 'blur(10px)', opacity: 0.6 }, { filter: 'blur(0)', opacity: 1 }], { duration: 450, easing: facil })];
+      enfoques.set(p, anims);
+    };
+
+    const activar = (p: HTMLElement) => {
+      if (!acc.classList.contains('anima') || p.classList.contains('act')) return;
+      const k = paneles.indexOf(p);
+      paneles.forEach((x, i) => {
+        x.classList.toggle('act', i === k);
+        x.classList.toggle('tras', i > k);
+      });
+      enfocar(p);
+    };
+
+    paneles.forEach((p) => {
+      p.addEventListener('click', () => activar(p));
+      p.addEventListener('focus', () => activar(p));
+      p.addEventListener('pointerenter', (e) => {
+        if (e.pointerType === 'mouse') activar(p);
+      });
+    });
+
+    // Escritorio: acordeón; celular: carrusel quieto. Cambia si la ventana cruza los 820 px.
+    const modo = () => {
+      acc.classList.toggle('anima', escritorio.matches);
+      const k = Math.max(0, paneles.findIndex((x) => x.classList.contains('act')));
+      paneles.forEach((x, i) => x.classList.toggle('tras', i > k));
+    };
+    modo();
+    escritorio.addEventListener('change', modo);
+
+    observarVisible(acc, (v) => acc.classList.toggle('mueve', v));
+  }
+</script>
