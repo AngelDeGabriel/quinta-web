@@ -36,6 +36,7 @@ Cada tag apunta al **merge** de esa animación en `main`, así que regresar a un
 | `v0.13-espacios-cursor` | A11: con mouse, la foto de cada espacio sigue al cursor con retraso suave y el nombre pasa a cursiva; con teclado, la foto queda fija junto a la fila; en celular, miniaturas. |
 | `v1.0-sitio-completo` | A12: el cierre pasa a Noche al entrar, mazo de opiniones, "Los Almendros" letra por letra, banda dorada y sello que gira (con pausa). Sitio completo con las 12 animaciones. |
 | `v1.1-cliente-real` | Versión para mostrar como web real del cliente: sin avisos de demo ni etiquetas "de ejemplo", banda sin número y mapa ilustrado en SVG en Ubicación. |
+| `v1.2-netlify` | `site` en astro.config: https://quinta-losalmendros.netlify.app. Vuelven el canonical, og:url y og:image con URL absoluta. |
 
 *(Se agrega un renglón con cada animación nueva: `v0.2-curva-y-revelado`, `v0.3-cortina-entrada`, …)*
 
