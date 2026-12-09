@@ -1,7 +1,14 @@
 ---
 /**
- * 8 · Espacios. Lista con miniatura 4:5 en cada renglón.
- * Listo para A11: .lista#lista > li > .fila[data-i] (.mini, .nom, .inf) y #flot (oculto).
+ * 8 · Espacios. Lista con miniatura 4:5 en cada renglón (celular, táctil, "menos movimiento" y sin JS).
+ *
+ * A11 · Foto que sigue al cursor (mouse, ≥ 820 px, sin "menos movimiento"), como la demo:
+ *   - Las miniaturas se ocultan (solo CSS, sin salto al cargar) y la foto 4:5 de 200 px (#flot) sigue al
+ *     cursor con retraso suave (16 % por cuadro), +28 / −130 px, inclinada según la velocidad. El bucle se
+ *     apaga solo al alcanzar el cursor. Al cambiar de fila cambia la foto (4 capas, 250 ms).
+ *   - El nombre se mueve 16 px y pasa a cursiva.
+ *   - Teclado: cada fila se enfoca; con foco, su foto se ve fija junto al nombre.
+ * Solo transform y opacity; la foto no recibe el mouse (pointer-events: none).
  */
 import Foto from './Foto.astro';
 import { espacios } from '../data/sitio';
@@ -30,7 +37,7 @@ import { espacios } from '../data/sitio';
   </div>
 </section>
 
-<!-- Foto que sigue al cursor (A11): se activa en la rama anim/espacios-foto -->
+<!-- Foto que sigue al cursor (A11) -->
 <div id="flot" aria-hidden="true" hidden>
   {espacios.map((e) => <Foto dato={e.foto} decorativa relleno sizes="200px" anchos={[400]} />)}
 </div>
@@ -67,4 +74,156 @@ import { espacios } from '../data/sitio';
     .nom, .inf { align-self: center; }
     .inf { text-align: right; }
   }
+
+  /* ───────── A11 · Con mouse: sin miniaturas, foto que sigue al cursor ───────── */
+  @media (hover: hover) and (pointer: fine) and (min-width: 820px) and (prefers-reduced-motion: no-preference) {
+    :global(html.js) .fila { grid-template-columns: minmax(0, 1fr) minmax(0, 18rem); }
+    :global(html.js) .fila :global(.mini) { display: none; }
+    :global(html.js) .nom {
+      justify-self: start;
+      transition: transform 350ms var(--ease);
+    }
+    :global(html.js) .fila:hover .nom,
+    :global(html.js) .fila:focus-visible .nom { transform: translateX(16px); font-style: italic; }
+  }
+
+  #flot {
+    position: fixed;
+    left: 0;
+    top: 0;
+    z-index: 15; /* debajo del menú fijo (20) */
+    width: 200px;
+    aspect-ratio: 4 / 5;
+    border-radius: 4px;
+    overflow: hidden;
+    pointer-events: none;
+    opacity: 0;
+    transform: translate3d(-999px, 0, 0);
+    transition: opacity 220ms ease-out;
+  }
+  #flot.vis { opacity: 1; will-change: transform, opacity; }
+  #flot > :global(.foto) { opacity: 0; transition: opacity 250ms ease-out; }
+  #flot > :global(.foto.ve) { opacity: 1; }
 </style>
+
+<script>
+  import { reduce, fino, observarVisible } from '../scripts/movimiento';
+
+  const seccion = document.getElementById('espacios');
+  const lista = document.getElementById('lista');
+  const flot = document.getElementById('flot');
+  const modo = matchMedia('(hover: hover) and (pointer: fine) and (min-width: 820px)');
+
+  if (seccion && lista && flot && fino && !reduce) {
+    const filas = [...lista.querySelectorAll<HTMLElement>('.fila')];
+    const capas = [...flot.children] as HTMLElement[];
+    flot.hidden = false;
+
+    // Las 4 fotos y la cursiva del nombre se piden en cuanto la sección se acerca: listas antes del
+    // primer hover (sin la cursiva cargada, el nombre saltaría de la letra de respaldo a la buena)
+    let pedidas = false;
+    observarVisible(seccion, (v) => {
+      if (v && !pedidas) {
+        pedidas = true;
+        flot.querySelectorAll('img').forEach((i) => (i.loading = 'eager'));
+        document.fonts?.load('italic 400 1em "Instrument Serif"', 'Jardín').catch(() => {});
+      }
+    });
+
+    let x = 0, y = 0, tx = 0, ty = 0;
+    let corre = false;
+    let actual = -1;
+    let enfocada: HTMLElement | null = null;
+
+    const pintar = (giro: number) => {
+      flot.style.transform = `translate3d(${(x + 28).toFixed(1)}px, ${(y - 130).toFixed(1)}px, 0) rotate(${giro.toFixed(2)}deg)`;
+    };
+    const mostrar = (i: number) => {
+      if (i !== actual) {
+        actual = i;
+        capas.forEach((c, k) => c.classList.toggle('ve', k === i));
+      }
+      flot.classList.add('vis');
+    };
+    const ocultar = () => flot.classList.remove('vis');
+
+    // Retraso suave: 16 % de la distancia por cuadro; se apaga al alcanzar el cursor
+    const paso = () => {
+      x += (tx - x) * 0.16;
+      y += (ty - y) * 0.16;
+      if (Math.abs(tx - x) + Math.abs(ty - y) > 0.5) {
+        pintar((tx - x) * 0.04);
+        requestAnimationFrame(paso);
+      } else {
+        x = tx;
+        y = ty;
+        pintar(0);
+        corre = false;
+      }
+    };
+
+    lista.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse' || !modo.matches) return;
+      enfocada = null;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (!flot.classList.contains('vis')) {
+        x = tx;
+        y = ty;
+        pintar(0);
+      }
+      const fila = (e.target as Element).closest<HTMLElement>('.fila');
+      if (fila) mostrar(Number(fila.dataset.i));
+      else flot.classList.add('vis');
+      if (!corre) {
+        corre = true;
+        requestAnimationFrame(paso);
+      }
+    });
+    lista.addEventListener('pointerleave', () => {
+      if (!enfocada) ocultar();
+    });
+
+    // Teclado: foto fija junto al nombre, centrada en la fila
+    const colocar = (f: HTMLElement) => {
+      const r = f.getBoundingClientRect();
+      const nomEl = f.querySelector<HTMLElement>('.nom')!;
+      // Borde del nombre ya movido sus 16 px (la transición puede ir a medias)
+      const nom = nomEl.getBoundingClientRect().right - new DOMMatrix(getComputedStyle(nomEl).transform).m41 + 16;
+      const inf = f.querySelector('.inf')!.getBoundingClientRect();
+      x = tx = Math.min(nom + 28, inf.left - 216) - 28;
+      y = ty = r.top + r.height / 2 - 125 + 130;
+      pintar(0);
+    };
+    lista.addEventListener('focusin', (e) => {
+      const f = (e.target as Element).closest<HTMLElement>('.fila');
+      if (!f || !modo.matches || !f.matches(':focus-visible')) return;
+      enfocada = f;
+      colocar(f);
+      mostrar(Number(f.dataset.i));
+    });
+    lista.addEventListener('focusout', () => {
+      if (enfocada) {
+        enfocada = null;
+        ocultar();
+      }
+    });
+    let pendiente = false;
+    addEventListener('scroll', () => {
+      if (!enfocada || pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(() => {
+        pendiente = false;
+        if (enfocada) colocar(enfocada);
+      });
+    }, { passive: true });
+
+    // Filas enfocables solo en este modo (fuera de él, las miniaturas ya se ven)
+    const ajustar = () => {
+      filas.forEach((f) => (modo.matches ? (f.tabIndex = 0) : f.removeAttribute('tabindex')));
+      if (!modo.matches) ocultar();
+    };
+    ajustar();
+    modo.addEventListener('change', ajustar);
+  }
+</script>
