@@ -163,12 +163,12 @@ const fotosAtras = [
   fotoPista,
 ];
 
-/** 16 fotos de la galería (2 capas en la rama anim/marco-monograma). */
+/** 16 fotos de la galería en 2 capas (A7). El texto de las 10 de enfrente es su pie: describe la foto. */
 export const galeria = {
   frente: [
-    'Boda · Ana y Luis', 'XV · Camila', 'Pista de noche', 'Ceremonia en el jardín',
-    'Boda · Sofía y Diego', 'Vals de XV', 'Centro de mesa', 'Cena de fin de año',
-    'Mesa imperial', 'Salida de los novios',
+    'Fotos con los novios', 'XV años · Pastel', 'Primer baile', 'Ceremonia en el jardín',
+    'Anillos', 'XV años · Vals', 'Centro de mesa', 'Mesa de noche',
+    'Mesa imperial', 'Pastel de los novios',
   ].map((texto, i): FotoDato => ({ texto, aspecto: i % 3 ? '4/3' : '4/5', ...fotosFrente[i] })),
   atras: [
     'Mesa de novios', 'Brindis', 'Fachada iluminada',

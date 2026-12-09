@@ -1,46 +1,68 @@
 ---
 /**
- * 4 · Marco → monograma. En esta rama: recuadro 16:9 quieto entre dos corchetes.
- * Listo para A7: .pin, #mTit, .fr#fr, .media#media, .br (l/r/oro), .mono, #mLema,
- * .scat.atras#scatA y .scat.frente#scat (16 fotos, ocultas hasta A7), .galt.
+ * 4 · Marco → monograma (A7 ⭐) y galería en 2 capas.
+ *
+ * Sin JS o con "menos movimiento": recuadro 16:9 quieto entre dos corchetes, frase y "Galería" (siempre visible).
+ * Con movimiento (clase .anima, la pone el script): sección de 360vh con el contenido fijo (sticky) y,
+ * según el avance p (0 → 1), igual que la demo:
+ *   1. p 0–0.42: los corchetes se acercan y el video se cierra desde los lados.
+ *   2. Al cerrarse: cortina dorada en los corchetes (450 ms), placa con "LA" y el nombre; el logo se encoge
+ *      a ~52 % del alto; aparece "Galería / Ver todas las fiestas".
+ *   3. p 0.32–1: 10 fotos grandes y rápidas enfrente (con su pie) y 6 chicas y lentas detrás del logo.
+ * Solo transform y opacity. Lo que la demo hace con clip-path se hace así:
+ *   - video que se cierra: .media escala scaleX(s) y recorta; .media__in escala 1/s (el video no se deforma).
+ *   - cortina dorada: la máscara .oro baja de −101 % a 0 y el corchete dorado sube de +101 % a 0.
  * Video: la foto de respaldo siempre está; en escritorio (sin "menos movimiento" ni ahorro de datos)
- * el video de 12 s se carga al verse, aparece encima al empezar y se pausa fuera de vista o con el botón.
+ * el video se carga al verse y se pausa fuera de vista, con el marco cerrado o con el botón.
  */
 import Foto from './Foto.astro';
 import BotonPausa from './BotonPausa.astro';
 import { marco, galeria, nombre, monograma } from '../data/sitio';
 
-/* Posición de cada foto dispersa para A7: [izquierda %, ancho vw] (de la demo) */
+/* Posición de cada foto dispersa: [izquierda %, ancho vw] (de la demo) */
 const posFrente = [[4, 19], [73, 18], [14, 15], [80, 16], [2, 17], [70, 20], [18, 16], [76, 15], [6, 18], [72, 17]];
 const posAtras = [[36, 11], [54, 12], [28, 10], [58, 11], [42, 12], [30, 10]];
-const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
+const estilo = ([izq, ancho]: number[], aspecto: string) => `left:${izq}%;--w:${ancho};aspect-ratio:${aspecto}`;
 ---
 
 <section class="marco" id="marco" aria-labelledby="mTit">
   <div class="pin">
-    <h2 id="mTit" class="rv">{marco.titulo}</h2>
+    <h2 id="mTit" class="rv"><span class="tit" id="mTitT">{marco.titulo}</span></h2>
 
     <div class="scat atras" id="scatA" aria-hidden="true" hidden>
-      {galeria.atras.map((f, i) => <Foto dato={f} decorativa style={estilo(posAtras[i])} sizes="12vw" />)}
+      {
+        galeria.atras.map((f, i) => (
+          <div class="sf" style={estilo(posAtras[i], f.aspecto)}>
+            <Foto dato={f} decorativa relleno sizes="(max-width: 820px) 23vw, 12vw" anchos={[240, 400, 640]} />
+          </div>
+        ))
+      }
     </div>
 
     <div class="fr" id="fr">
       <div class="media" id="media">
-        <Foto dato={marco.video} relleno sizes="(max-width: 820px) 90vw, 820px" anchos={[480, 820, 1200, 1640]} />
-        <video class="media__video" id="mVideo" data-src={marco.videoSrc} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
-        <BotonPausa class="media__pausa" id="mPausa" etiqueta="Pausar el video" />
+        <div class="media__in" id="mediaIn">
+          <Foto dato={marco.video} relleno sizes="(max-width: 820px) 90vw, 820px" anchos={[480, 820, 1200, 1640]} />
+          <video class="media__video" id="mVideo" data-src={marco.videoSrc} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+        </div>
       </div>
-      <i class="br l" aria-hidden="true"></i>
-      <i class="br r" aria-hidden="true"></i>
-      <i class="br l oro" aria-hidden="true"></i>
-      <i class="br r oro" aria-hidden="true"></i>
+      <div class="lado l" id="brL" aria-hidden="true"><i class="br"></i><span class="oro"><i class="br"></i></span></div>
+      <div class="lado r" id="brR" aria-hidden="true"><i class="br"></i><span class="oro"><i class="br"></i></span></div>
       <div class="mono" aria-hidden="true" hidden><b>{monograma}</b><small>{nombre}</small></div>
+      <BotonPausa class="media__pausa" id="mPausa" etiqueta="Pausar el video" />
     </div>
 
     <p class="lema" id="mLema">{marco.lema}</p>
 
     <div class="scat frente" id="scat" aria-hidden="true" hidden>
-      {galeria.frente.map((f, i) => <Foto dato={f} decorativa style={estilo(posFrente[i])} sizes="20vw" />)}
+      {
+        galeria.frente.map((f, i) => (
+          <div class="sf" style={estilo(posFrente[i], f.aspecto)}>
+            <Foto dato={f} decorativa relleno sizes="(max-width: 820px) 38vw, 20vw" anchos={[320, 480, 720, 960]} />
+            <span class="pie">{f.texto}</span>
+          </div>
+        ))
+      }
     </div>
 
     <p class="galt">
@@ -51,6 +73,7 @@ const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
 </section>
 
 <style>
+  /* ───────── Quieto (sin JS o con menos movimiento) ───────── */
   .marco { padding-block: var(--sec); }
   .pin {
     display: grid;
@@ -59,8 +82,8 @@ const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
     padding-inline: var(--margen);
   }
   h2 { text-align: center; margin: 0; }
+  .tit { display: inline-block; }
 
-  /* Marco 16:9 entre dos corchetes, quieto */
   .fr {
     --br: clamp(26px, 3.4vw, 46px);
     position: relative;
@@ -68,7 +91,8 @@ const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
     aspect-ratio: 16 / 9;
     margin-block: var(--esp-4);
   }
-  .media { position: absolute; inset: 0; }
+  .media { position: absolute; inset: 0; overflow: hidden; }
+  .media__in { position: absolute; inset: 0; }
   .media__video {
     position: absolute;
     inset: 0;
@@ -83,17 +107,33 @@ const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
     position: absolute;
     right: 12px;
     bottom: 12px;
+    z-index: 3;
+    transition: opacity var(--dur-corta) ease-out, visibility 0s linear;
   }
-  .br {
+
+  /* Corchetes: Selva, con una copia dorada escondida en su máscara */
+  .lado {
     position: absolute;
     top: -7%;
     height: 114%;
     width: var(--br);
+  }
+  .lado.l { left: calc(var(--br) * -1.15); }
+  .lado.r { right: calc(var(--br) * -1.15); }
+  .br {
+    position: absolute;
+    inset: 0;
     border: clamp(9px, 1.2vw, 15px) solid var(--selva);
   }
-  .br.l { left: calc(var(--br) * -1.15); border-right: 0; }
-  .br.r { right: calc(var(--br) * -1.15); border-left: 0; }
-  .br.oro { border-color: var(--foco); clip-path: inset(0 0 100% 0); }
+  .l .br { border-right: 0; }
+  .r .br { border-left: 0; }
+  .oro {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    transform: translateY(-101%);
+  }
+  .oro .br { border-color: var(--foco); transform: translateY(101%); }
 
   .lema {
     margin: 0;
@@ -123,22 +163,164 @@ const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
     margin-top: var(--esp-2);
     font: 500 .9375rem var(--sans);
   }
+
+  /* ───────── A7 · Con movimiento (.anima): 360vh y contenido fijo, como la demo ───────── */
+  .marco.anima { height: 360vh; padding-block: 0; }
+  .anima .pin {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    /* La barra de navegación (fija) ocupa la parte de arriba: todo se centra debajo de ella */
+    padding: var(--nav-alto) 0 0;
+  }
+  .anima h2 {
+    position: absolute;
+    top: calc(var(--nav-alto) + 3vh);
+    left: var(--margen);
+    right: var(--margen);
+    z-index: 4;
+  }
+  .anima .fr {
+    z-index: 2;
+    width: min(64vw, 820px, calc((100svh - 300px - var(--nav-alto)) * 1.778));
+    margin: 0;
+  }
+  .anima .lema {
+    position: absolute;
+    bottom: 7vh;
+    left: 0;
+    right: 0;
+    width: min(90vw, 46ch);
+    margin-inline: auto;
+    z-index: 4;
+  }
+  .anima .galt {
+    position: absolute;
+    left: var(--margen);
+    bottom: 7vh;
+    width: auto;
+    margin: 0;
+    z-index: 4;
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 500ms ease-out, transform 700ms var(--ease);
+  }
+  /* "Ver todas las fiestas" siempre alcanzable: aparece con el logo o al recibir el foco */
+  .anima.logo .galt,
+  .anima .galt:focus-within { opacity: 1; transform: none; }
+
+  /* Monograma sobre una placa color fondo, entre los corchetes cerrados */
+  .mono {
+    position: absolute;
+    top: -7%;
+    height: 114%;
+    left: 50%;
+    width: var(--gap, 120px);
+    margin-left: calc(var(--gap, 120px) / -2);
+    display: grid;
+    place-items: center;
+    align-content: center;
+    gap: .25em;
+    background: var(--cal);
+    color: var(--foco);
+    font: 400 var(--mf, 80px)/.9 var(--serif);
+    opacity: 0;
+    transition: opacity 400ms ease-out;
+    pointer-events: none;
+  }
+  .mono b { font-weight: 400; transform: scale(.85); transition: transform 600ms var(--ease); }
+  .mono small {
+    font: 500 calc(var(--mf, 80px) * .14)/1.2 var(--sans);
+    color: var(--selva);
+    text-align: center;
+    letter-spacing: .02em;
+  }
+  .anima.logo .mono { opacity: 1; }
+  .anima.logo .mono b { transform: none; }
+
+  /* Cortina dorada al cerrarse (450 ms): máscara y corchete se mueven en sentidos opuestos */
+  .anima .oro,
+  .anima .oro .br { transition: transform 450ms var(--ease); }
+  .anima.logo .oro,
+  .anima.logo .oro .br { transform: none; }
+
+  /* El botón de pausa se va cuando el video empieza a cerrarse */
+  .anima .fr.cierra .media__pausa { opacity: 0; visibility: hidden; transition: opacity var(--dur-corta) ease-out, visibility 0s linear var(--dur-corta); }
+
+  /* Galería en 2 capas: atrás (chicas, lentas, detrás del logo) y enfrente (grandes, rápidas, con pie) */
+  .scat { position: absolute; inset: 0; pointer-events: none; }
+  .scat.atras { z-index: 1; }
+  .scat.frente { z-index: 3; }
+  .sf {
+    position: absolute;
+    top: 0;
+    width: calc(var(--w) * 1vw);
+    border-radius: 3px;
+    overflow: hidden;
+    transform: translate3d(0, 120vh, 0);
+  }
+  .frente .sf { box-shadow: 0 20px 40px -24px #0008; }
+  .atras .sf { filter: saturate(.85); }
+  .pie {
+    position: absolute;
+    left: 12px;
+    right: 12px;
+    bottom: 10px;
+    font: 500 13px/1.25 var(--sans);
+    color: #fff;
+    text-shadow: 0 1px 6px #0009;
+  }
+  /* Degradado bajo el pie: las fotos reales son más claras que las de la demo */
+  .frente .sf::after {
+    content: '';
+    position: absolute;
+    inset: 55% 0 0;
+    background: linear-gradient(to top, #111914a6, transparent);
+  }
+  .pie { z-index: 1; }
+
+  /* will-change solo mientras la sección está en pantalla */
+  .anima.mueve .sf,
+  .anima.mueve .fr,
+  .anima.mueve .media,
+  .anima.mueve .media__in,
+  .anima.mueve .lado { will-change: transform; }
+
+  @media (max-width: 820px) {
+    .anima .fr { width: 78vw; }
+    .sf { width: calc(var(--w) * 1.9vw); }
+    .pie { font-size: 11px; left: 8px; bottom: 6px; }
+  }
 </style>
 
 <script>
-  import { reduce, observarVisible } from '../scripts/movimiento';
+  import { reduce, limitar, alScroll, observarVisible } from '../scripts/movimiento';
 
+  const seccion = document.getElementById('marco');
+  const fr = document.getElementById('fr');
+  const media = document.getElementById('media');
+  const mediaIn = document.getElementById('mediaIn');
+  const brL = document.getElementById('brL');
+  const brR = document.getElementById('brR');
+  const titulo = document.getElementById('mTitT');
+  const lema = document.getElementById('mLema');
   const video = document.getElementById('mVideo') as HTMLVideoElement | null;
   const boton = document.getElementById('mPausa');
   const ahorro = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-  // Celular, "menos movimiento" o ahorro de datos: se queda la foto de respaldo y el video ni se descarga
+  /* ── Video (solo escritorio, sin "menos movimiento" ni ahorro de datos) ── */
+  let cerrado = false; // el marco ya se cerró en el logo: el video no se ve
+  let actualizarVideo = () => {};
+
   if (video && boton && !reduce && !ahorro && matchMedia('(min-width: 820px)').matches) {
     let detenido = false;
     let visible = false;
 
-    const intentar = () => {
-      if (!visible || detenido) return video.pause();
+    actualizarVideo = () => {
+      if (!visible || detenido || cerrado) return video.pause();
       if (!video.src) video.src = video.dataset.src || '';
       video.play().catch(() => {}); // si el navegador no deja reproducir, queda la foto
     };
@@ -151,12 +333,94 @@ const estilo = ([izq, ancho]: number[]) => `left:${izq}%;--w:${ancho}`;
     boton.addEventListener('click', () => {
       detenido = !detenido;
       boton.setAttribute('aria-pressed', String(detenido));
-      intentar();
+      actualizarVideo();
     });
 
     observarVisible(video, (v) => {
       visible = v;
-      intentar();
+      actualizarVideo();
+    });
+  }
+
+  /* ── A7: marco → monograma y galería (con movimiento) ── */
+  if (seccion && fr && media && mediaIn && brL && brR && titulo && lema && !reduce) {
+    const mono = seccion.querySelector<HTMLElement>('.mono');
+    const capas = [...seccion.querySelectorAll<HTMLElement>('.scat')];
+    const frente = [...seccion.querySelectorAll<HTMLElement>('.frente .sf')];
+    const atras = [...seccion.querySelectorAll<HTMLElement>('.atras .sf')];
+
+    seccion.classList.add('anima');
+    mono?.removeAttribute('hidden');
+    capas.forEach((c) => c.removeAttribute('hidden'));
+
+    // Fotos de la galería: se piden en cuanto la sección se acerca (antes de que crucen la pantalla)
+    let pedidas = false;
+    observarVisible(seccion, (v) => {
+      seccion.classList.toggle('mueve', v);
+      if (v && !pedidas) {
+        pedidas = true;
+        seccion.querySelectorAll<HTMLImageElement>('.scat img').forEach((i) => (i.loading = 'eager'));
+      }
+    });
+
+    let anchoPrevio = 0;
+    let logo = false;
+
+    alScroll(seccion, ({ rect, alto: h }) => {
+      const p = limitar(-rect.top / (rect.height - h));
+
+      // Fase 1: el marco se cierra (q con salida suave, como la demo)
+      const q = 1 - Math.pow(1 - limitar(p / 0.42), 3);
+      const W = fr.offsetWidth;
+      const gap = W * 0.36;
+      if (W !== anchoPrevio) {
+        anchoPrevio = W;
+        fr.style.setProperty('--gap', `${gap.toFixed(1)}px`);
+        fr.style.setProperty('--mf', `${(gap * 0.5).toFixed(1)}px`);
+      }
+      const t = q * (W / 2 - gap / 2);
+      brL.style.transform = `translate3d(${t.toFixed(1)}px, 0, 0)`;
+      brR.style.transform = `translate3d(${(-t).toFixed(1)}px, 0, 0)`;
+
+      // El video se cierra desde los lados: inset(0 c 0 c) con c = q · 51 %  ⇔  scaleX(1 − 2c)
+      const s = Math.max(0, 1 - 1.02 * q);
+      if (s < 0.01) {
+        media.style.opacity = '0';
+      } else {
+        media.style.opacity = '';
+        media.style.transform = `scaleX(${s.toFixed(4)})`;
+        mediaIn.style.transform = `scaleX(${(1 / s).toFixed(4)})`;
+      }
+      fr.classList.toggle('cierra', q > 0.3);
+
+      const ahora = q > 0.98;
+      if (ahora !== logo) {
+        logo = ahora;
+        seccion.classList.toggle('logo', logo);
+        cerrado = logo;
+        actualizarVideo();
+      }
+
+      // Frase y título se van
+      const fo = limitar((p - 0.3) / 0.15);
+      lema.style.opacity = (1 - fo).toFixed(2);
+      titulo.style.opacity = (1 - fo * 0.7 - limitar((p - 0.5) / 0.1) * 0.3).toFixed(2);
+
+      // Fase 2: el logo se encoge a ~56 % del alto bajo la barra (≈ 52 % de la pantalla, como la demo)
+      const kFin = Math.min(1, ((h - 72) * 0.56) / (W * 0.5625 * 1.14)); // 72 px: la barra fija
+      const k = 1 - (1 - kFin) * (1 - Math.pow(1 - limitar((p - 0.42) / 0.1), 3));
+      fr.style.transform = `scale(${k.toFixed(3)})`;
+
+      // Fase 3: la galería en 2 capas
+      const g = limitar((p - 0.32) / 0.68);
+      frente.forEach((el, i) => {
+        const u = (g - i * 0.085) / 0.42;
+        el.style.transform = `translate3d(0, ${(h * (1.05 - u * 1.75)).toFixed(0)}px, 0)`;
+      });
+      atras.forEach((el, i) => {
+        const u = (g - 0.05 - i * 0.13) / 0.6;
+        el.style.transform = `translate3d(0, ${(h * (1.05 - u * 1.5)).toFixed(0)}px, 0)`;
+      });
     });
   }
 </script>
