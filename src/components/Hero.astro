@@ -5,18 +5,28 @@
  *     letra por letra y avisa "frase:cambio" (A5 lo usa). Lectores de pantalla: texto fijo en .sr-only.
  * A4: la cinta (.pista) va duplicada (copias aria-hidden + inert) y corre de 0 a -50% en 40 s;
  *     se pausa con el mouse, con foco de teclado, fuera de vista y con el botón de pausa.
- * Pendiente: #pista-txt para A5.
+ * A5: rastro de fotos tras el cursor (solo con mouse) con una copia clara del titular dentro;
+ *     los textos laterales y el botón quedan encima del rastro. Lógica en scripts/rastro.ts.
  */
 import Foto from './Foto.astro';
 import BotonWhatsApp from './BotonWhatsApp.astro';
 import BotonPausa from './BotonPausa.astro';
+import { getImage } from 'astro:assets';
 import { inicio } from '../data/sitio';
+
+// A5: las fotos de la cinta en WebP chico (190×142 en pantalla, nítidas en 2×) para el rastro
+const fotosRastro = await Promise.all(
+  inicio.cinta.filter((f) => f.imagen).map(async (f) => (await getImage({ src: f.imagen!, width: 440, format: 'webp' })).src),
+);
 
 const [r1, r2] = inicio.renglones;
 const frase = inicio.frases[0];
 ---
 
 <section class="hero" id="inicio" aria-labelledby="titulo-inicio">
+  <!-- A5: el script llena esta capa con 5 fotos que se reciclan (solo con mouse) -->
+  <div class="rastro" id="rastro" aria-hidden="true" data-fotos={JSON.stringify(fotosRastro)}></div>
+
   <div class="centro wrap">
     <p class="lado izq" style="--d:900ms">{inicio.ladoIzq}</p>
 
@@ -220,6 +230,71 @@ const frase = inicio.frases[0];
     bottom: 10px;
   }
 
+  /* ───────── A5 · Rastro de fotos ─────────
+     Capas: titular (abajo) → rastro → textos laterales, botón de WhatsApp y pausa de la cinta (encima).
+     Nunca recibe clics. Solo transform: .rastro__abre escala y recorta; .rastro__dentro escala al revés. */
+  .rastro {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .lado,
+  .hero__accion { position: relative; z-index: 3; }
+  .cinta__pausa { z-index: 3; }
+  .rastro :global(.rastro__f) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 190px;
+    height: 142px;
+  }
+  .rastro :global(.rastro__abre) {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: var(--radio);
+    transform: scale(0);
+  }
+  .rastro :global(.rastro__dentro) { position: absolute; inset: 0; }
+  .rastro :global(.rastro__dentro img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  /* Velo Noche: las fotos reales son más claras que las de la demo; así la copia clara se lee */
+  .rastro :global(.rastro__dentro)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--noche) 30%, transparent);
+  }
+  .rastro :global(.rastro__h1) {
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 1;
+    color: var(--cal);
+    font-family: var(--serif);
+    line-height: .9;
+    letter-spacing: -.02em;
+    text-align: center;
+  }
+  /* La copia siempre quieta y nítida, sin las animaciones de A3 */
+  .rastro :global(.ln > i),
+  .rastro :global(.rot),
+  .rastro :global(.le) {
+    transform: none !important;
+    filter: none !important;
+    opacity: 1 !important;
+    transition: none !important;
+    animation: none !important;
+    will-change: auto !important;
+  }
+
   /* Escritorio: textos a los lados del titular, como en la demo */
   @media (min-width: 820px) {
     .centro {
@@ -242,7 +317,8 @@ const frase = inicio.frases[0];
 </style>
 
 <script>
-  import { reduce, entradaLista, repetirVisible, observarVisible, EVENTO_FRASE } from '../scripts/movimiento';
+  import { reduce, fino, entradaLista, repetirVisible, observarVisible, EVENTO_FRASE } from '../scripts/movimiento';
+  import { iniciarRastro } from '../scripts/rastro';
 
   const hero = document.getElementById('inicio');
   const h1 = hero?.querySelector('h1');
@@ -288,7 +364,13 @@ const frase = inicio.frases[0];
     });
   }
 
-  arrancar();
+  arrancar().then(() => {
+    // A5 · Rastro: solo con mouse y sin "menos movimiento"; en táctil ni se descargan las fotos
+    const capa = document.getElementById('rastro');
+    const titular = h1?.querySelector<HTMLElement>('.h1__vis');
+    if (!hero || !capa || !titular || !fino || reduce) return;
+    iniciarRastro(hero, capa, titular, JSON.parse(capa.dataset.fotos || '[]'));
+  });
 
   // A4 · Cinta: pausa fuera de vista y botón de pausa (con menos movimiento la cinta ya está quieta)
   const cinta = hero?.querySelector<HTMLElement>('.cinta');
