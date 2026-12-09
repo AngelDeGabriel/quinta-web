@@ -1,7 +1,14 @@
 ---
 /**
- * 11 · Opiniones (de ejemplo), sobre Noche. En esta rama: 4 tarjetas en retícula
- * (carrusel en celular). Listo para A12: .mazo#mazo > .carta.
+ * 11 · Opiniones (de ejemplo), sobre Noche.
+ * Sin JS o con "menos movimiento": 4 tarjetas en retícula (carrusel en celular), fondo Noche fijo.
+ *
+ * A12 · Cierre:
+ *   - Fondo: el bloque #final pasa de claro a Noche cuando su borde llega al 55 % de la pantalla
+ *     (capa con opacity; el texto cambia con transición de color, ver global.css).
+ *   - Mazo (.baraja): las 4 tarjetas encimadas (10 / 8 px y un giro cada una). Con clic en la tarjeta o en
+ *     "Siguiente opinión", la de arriba sale girando y pasa al fondo (450 ms). Solo transform.
+ *     El lector de pantalla lee las 4 completas; al pulsar el botón se anuncia "Opinión N de 4".
  */
 import Foto from './Foto.astro';
 import { opiniones } from '../data/sitio';
@@ -11,7 +18,10 @@ import { opiniones } from '../data/sitio';
   <div class="wrap reticula mazo-wrap">
     <div class="cabeza">
       <h2 class="rv" id="titulo-opiniones">Lo que dicen las familias</h2>
+      <p class="sub" id="mazoAyuda" hidden>Toque la tarjeta o el botón para pasar a la siguiente.</p>
+      <button class="btn btn--foco siguiente" id="sig" type="button" hidden>Siguiente opinión</button>
       <p class="nota">Opiniones de ejemplo para la demo.</p>
+      <p class="sr-only" id="mazoAviso" aria-live="polite"></p>
     </div>
 
     <div class="mazo" id="mazo" role="region" aria-label="Opiniones (desplazable en celular)" tabindex="0">
@@ -78,4 +88,91 @@ import { opiniones } from '../data/sitio';
       padding: 0;
     }
   }
+
+  /* ───────── A12 · Mazo (.baraja, la pone el script) ───────── */
+  /* Mientras el bloque está claro, la nota usa el gris para fondo claro (cambia con el texto) */
+  :global(.final.anima) .cabeza .nota { color: var(--gris); transition: color 700ms ease-out; }
+  :global(.final.anima.noche) .cabeza .nota { color: var(--gris-claro); }
+  .sub { margin: 0 0 var(--esp-4); max-width: 34ch; }
+  .siguiente { margin-bottom: var(--esp-4); }
+
+  .baraja .mazo {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    width: 100%;
+    max-width: 440px;
+    justify-self: center;
+    overflow: visible;
+    margin: var(--esp-6) 0 0;
+    padding: 0 30px 24px 0; /* lugar para las tarjetas de atrás (hasta 30 / 24 px) */
+  }
+  .baraja .carta {
+    grid-area: 1 / 1;
+    cursor: pointer;
+    transition: transform 450ms var(--ease), opacity 300ms ease-out;
+  }
+
+  @media (min-width: 820px) {
+    .baraja .mazo-wrap { align-items: center; }
+    .baraja .cabeza { position: static; grid-column: 1 / span 5; }
+    .baraja .mazo { grid-column: 6 / span 7; margin: 0; }
+  }
 </style>
+
+<script>
+  import { reduce } from '../scripts/movimiento';
+
+  const final = document.getElementById('final');
+  const seccion = document.getElementById('opiniones');
+  const mazo = document.getElementById('mazo');
+  const boton = document.getElementById('sig');
+  const ayuda = document.getElementById('mazoAyuda');
+  const aviso = document.getElementById('mazoAviso');
+
+  if (!reduce && final) {
+    // Fondo: oscuro mientras el borde del bloque está arriba del 55 % de la pantalla (como la demo)
+    final.classList.add('anima');
+    new IntersectionObserver(([e]) => final.classList.toggle('noche', e.isIntersecting), {
+      rootMargin: '0px 0px -45% 0px',
+    }).observe(final);
+  }
+
+  if (!reduce && seccion && mazo && boton && ayuda && aviso) {
+    const cartas = [...mazo.querySelectorAll<HTMLElement>('.carta')];
+    const giros = [-2, 3, -4, 2];
+    let orden = [...cartas];
+    let ocupado = false;
+
+    seccion.classList.add('baraja');
+    mazo.removeAttribute('tabindex'); // ya no es un carrusel desplazable
+    mazo.setAttribute('aria-label', 'Opiniones');
+    boton.hidden = false;
+    ayuda.hidden = false;
+
+    const acomodar = () =>
+      orden.forEach((c, i) => {
+        c.style.zIndex = String(orden.length - i);
+        c.style.transform = `translate(${i * 10}px, ${i * 8}px) rotate(${giros[i]}deg)`;
+      });
+    acomodar();
+
+    // La de arriba sale girando y, a los 320 ms, pasa al fondo
+    const siguiente = () => {
+      if (ocupado) return;
+      ocupado = true;
+      const arriba = orden[0];
+      arriba.style.willChange = 'transform';
+      arriba.style.transform = 'translate(-60%, -6%) rotate(-12deg)';
+      setTimeout(() => {
+        orden.push(orden.shift()!);
+        acomodar();
+        ocupado = false;
+        aviso.textContent = `Opinión ${cartas.indexOf(orden[0]) + 1} de ${cartas.length}`;
+        setTimeout(() => (arriba.style.willChange = ''), 460);
+      }, 320);
+    };
+
+    boton.addEventListener('click', siguiente);
+    mazo.addEventListener('click', siguiente);
+  }
+</script>

@@ -121,11 +121,32 @@ p, li, summary, figcaption, blockquote { max-width: var(--medida); }
   .btn:active { transform: none; }
 }
 
-/* Cierre oscuro (opiniones y pie). En esta rama, Noche fijo. */
+/* Cierre oscuro (opiniones y pie). Sin JS o con "menos movimiento": Noche fijo.
+   A12 (.anima, la pone Opiniones): claro hasta que su borde llega al 55 % de la pantalla; entonces una capa
+   Noche aparece con opacity (700 ms) y el texto pasa a Cal con una transición de color (única excepción,
+   igual que la demo). Al volver a subir, regresa a claro. */
 .final.oscuro {
   background: var(--noche);
   color: var(--cal);
 }
+.final.anima {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+  color: var(--selva);
+  transition: color 700ms ease-out;
+}
+.final.anima::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--noche);
+  opacity: 0;
+  transition: opacity 700ms ease-out;
+}
+.final.anima.noche { color: var(--cal); }
+.final.anima.noche::before { opacity: 1; }
 
 /* ───────── A1 · Revelado (títulos h2 y .rv) ─────────
    El estado oculto solo aplica con html.js (si el JS falla, todo se ve).

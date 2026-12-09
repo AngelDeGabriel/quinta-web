@@ -1,9 +1,16 @@
 ---
 /**
- * 12 · Pie (#fecha): cierre con la acción. Sello, nombre gigante y banda dorada quietos.
- * Listo para A12: .sello, .gigante#gig (letras con --i), .banda > #banda (texto duplicado).
+ * 12 · Pie (#fecha): cierre con la acción.
+ * Sin JS o con "menos movimiento": nombre completo, banda y sello quietos.
+ *
+ * A12:
+ *   - "Los Almendros" gigante sube letra por letra (800 ms, 45 ms entre letras) al entrar, una vez.
+ *     El lector lee la copia completa (.sr-only); las letras van con aria-hidden.
+ *   - Banda dorada en bucle (22 s) y sello que gira (16 s), solo transform. Se pausan fuera de pantalla,
+ *     con la pestaña oculta y con el botón de pausa (WCAG 2.2.2: un botón para los dos).
  */
 import BotonWhatsApp from './BotonWhatsApp.astro';
+import BotonPausa from './BotonPausa.astro';
 import { pie, nombre, monograma, aviso, ciudad } from '../data/sitio';
 import { telefonoVisible } from '../lib/whatsapp';
 
@@ -26,14 +33,19 @@ const banda = ['Consultar fecha', `WhatsApp ${telefonoVisible()}`, 'Bodas', 'XV 
     </svg>
   </div>
 
-  <p class="gigante" id="gig" aria-hidden="true">
-    {letras.map((c, i) => <span style={`--i:${i}`}>{c === ' ' ? ' ' : c}</span>)}
+  <p class="gigante" id="gig">
+    <span class="sr-only">{pie.gigante}</span><span aria-hidden="true">{
+      letras.map((c, i) => <span class="l" style={`--i:${i}`}>{c === ' ' ? '\u00a0' : c}</span>)
+    }</span>
   </p>
 
-  <div class="banda" aria-hidden="true">
-    <div id="banda">
-      {[...banda, ...banda].map((t) => <span>{t}</span>)}
+  <div class="banda-caja">
+    <div class="banda" id="bandaCaja" aria-hidden="true">
+      <div id="banda">
+        {[...banda, ...banda].map((t) => <span>{t}</span>)}
+      </div>
     </div>
+    <BotonPausa class="banda__pausa" id="bandaPausa" etiqueta="Pausar la banda y el sello" />
   </div>
 
   <div class="pie wrap">
@@ -58,6 +70,7 @@ const banda = ['Consultar fecha', `WhatsApp ${telefonoVisible()}`, 'Bodas', 'XV 
     top: var(--sec);
     width: clamp(110px, 12vw, 160px);
     aspect-ratio: 1;
+    pointer-events: none;
   }
   .sello__aro { font: 500 10.5px var(--sans); letter-spacing: .12em; fill: var(--foco); }
   .sello__mono { font: 400 26px var(--serif); fill: var(--foco); }
@@ -71,7 +84,7 @@ const banda = ['Consultar fecha', `WhatsApp ${telefonoVisible()}`, 'Bodas', 'XV 
     white-space: nowrap;
     overflow: hidden;
   }
-  .gigante span { display: inline-block; }
+  .gigante .l { display: inline-block; }
 
   .banda {
     overflow: hidden;
@@ -100,4 +113,57 @@ const banda = ['Consultar fecha', `WhatsApp ${telefonoVisible()}`, 'Bodas', 'XV 
   @media (min-width: 820px) {
     .sello { display: block; }
   }
+
+  /* ───────── A12 · Con movimiento ───────── */
+  @media (prefers-reduced-motion: no-preference) {
+    /* Letras: el estado oculto solo con JS (si falla, se ven); la máscara es el overflow de .gigante */
+    :global(html.js) .gigante .l { transform: translateY(110%); }
+    :global(html.js) .gigante.in .l {
+      transform: none;
+      transition: transform 800ms var(--ease) calc(var(--i) * 45ms);
+    }
+    /* Banda y sello: solo con JS (sin JS no hay botón de pausa, así que quietos) */
+    :global(html.js) #banda { animation: pie-corre 22s linear infinite; }
+    :global(html.js) .sello { animation: pie-gira 16s linear infinite; }
+  }
+  /* Pausas: fuera de pantalla o pestaña oculta (.pausa, con observarVisible) y botón (.detenida en #fecha) */
+  .banda.pausa #banda,
+  :global(html.js) .sello.pausa,
+  :global(#fecha.detenida) #banda,
+  :global(#fecha.detenida) .sello { animation-play-state: paused; }
+
+  @keyframes pie-corre { to { transform: translateX(-50%); } }
+  @keyframes pie-gira { to { transform: rotate(1turn); } }
+
+  .banda-caja { position: relative; }
+  .banda__pausa {
+    position: absolute;
+    right: var(--margen);
+    top: 50%;
+    margin-top: -22px;
+  }
 </style>
+
+<script>
+  import { reduce, revelar, observarVisible } from '../scripts/movimiento';
+
+  const pie = document.getElementById('fecha');
+  const banda = document.getElementById('bandaCaja');
+  const sello = pie?.querySelector<SVGElement>('.sello');
+  const boton = document.getElementById('bandaPausa');
+
+  revelar('#gig');
+
+  if (pie && banda && sello && boton && !reduce) {
+    // observarVisible avisa "no visible" fuera de pantalla y también con la pestaña oculta
+    observarVisible(banda, (v) => banda.classList.toggle('pausa', !v));
+    observarVisible(sello, (v) => sello.classList.toggle('pausa', !v));
+
+    boton.hidden = false;
+    boton.addEventListener('click', () => {
+      const detenida = boton.getAttribute('aria-pressed') !== 'true';
+      boton.setAttribute('aria-pressed', String(detenida));
+      pie.classList.toggle('detenida', detenida);
+    });
+  }
+</script>
