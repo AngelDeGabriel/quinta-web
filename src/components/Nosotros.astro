@@ -1,15 +1,32 @@
 ---
-/** 5 · Sobre la quinta. Párrafo .mf#mf listo para A8; columnas .cols con .rv. */
+/**
+ * 5 · Sobre la quinta. Columnas .cols con .rv (A1: entran con 90 ms entre ellas).
+ *
+ * A8 · Párrafo palabra por palabra: cada palabra pasa de opacidad .15 a 1 ligada al scroll (fórmula de la demo).
+ * Las palabras se parten aquí (no en JS) con un espacio de texto normal entre ellas: mismos renglones y ancho.
+ * El lector de pantalla lee la copia completa (.sr-only) una sola vez; las palabras van con aria-hidden.
+ * Sin JS o con "menos movimiento" no hay clase .anima y el párrafo se ve completo.
+ */
 import Foto from './Foto.astro';
 import { nosotros } from '../data/sitio';
 
 const [cuidamos, trabajamos] = nosotros.columnas;
+const palabras = nosotros.parrafo.split(' ');
 ---
 
 <section class="sec" id="nosotros" aria-labelledby="titulo-nosotros">
   <div class="wrap">
     <h2 class="sr-only" id="titulo-nosotros">Sobre la quinta</h2>
-    <p class="mf" id="mf">{nosotros.parrafo}</p>
+    <p class="mf" id="mf">
+      <span class="sr-only lector">{nosotros.parrafo}</span><span aria-hidden="true">{
+        palabras.map((p, i) => (
+          <>
+            <span class="pal">{p}</span>
+            {i < palabras.length - 1 && ' '}
+          </>
+        ))
+      }</span>
+    </p>
 
     <div class="cols reticula">
       <Foto dato={nosotros.foto} class="rv" id="mfFoto" style="--i:0" sizes="(max-width: 820px) 100vw, 33vw" />
@@ -31,6 +48,14 @@ const [cuidamos, trabajamos] = nosotros.columnas;
     margin: 0;
     max-width: 30ch;
     text-wrap: pretty;
+  }
+  /* La copia para el lector no se cuela al copiar el párrafo con el mouse */
+  .lector { user-select: none; }
+
+  /* A8: sin will-change (28 capas costarían más que repintar el texto) */
+  .mf.anima .pal {
+    opacity: var(--o, .15);
+    transition: opacity 200ms linear;
   }
 
   .cols { margin-top: clamp(3rem, 7vw, 6rem); row-gap: var(--esp-6); }
@@ -60,3 +85,29 @@ const [cuidamos, trabajamos] = nosotros.columnas;
     .cols > :global(*) { grid-column: span 4; }
   }
 </style>
+
+<script>
+  import { reduce, limitar, alScroll } from '../scripts/movimiento';
+
+  const seccion = document.getElementById('nosotros');
+  const parrafo = document.getElementById('mf');
+
+  if (seccion && parrafo && !reduce) {
+    const pals = [...parrafo.querySelectorAll<HTMLElement>('.pal')];
+    const n = pals.length;
+    const previo = pals.map(() => -1); // en centésimas: solo se escribe lo que cambia
+    parrafo.classList.add('anima');
+
+    alScroll(seccion, ({ alto: h }) => {
+      const r = parrafo.getBoundingClientRect();
+      const m = limitar((h * 0.85 - r.top) / (r.height + h * 0.35)) * n;
+      pals.forEach((pal, i) => {
+        const o = Math.round((limitar(m - i + 1) * 0.85 + 0.15) * 100);
+        if (o !== previo[i]) {
+          previo[i] = o;
+          pal.style.setProperty('--o', String(o / 100));
+        }
+      });
+    });
+  }
+</script>
