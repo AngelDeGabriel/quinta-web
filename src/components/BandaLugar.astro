@@ -1,5 +1,11 @@
 ---
-/** 3 · Banda verde con ola. #olaSvg y .pila#pila (.a / .b) listos para A6. */
+/**
+ * 3 · Banda verde con ola.
+ * A6: con el scroll, el borde ondulado (#olaSvg, 200 % de ancho) se desliza -p × 50 % (una onda completa)
+ *     y las dos fotos hacen parallax: la 4:5 (.a) (0.5 − p) × 160 px y la 4:3 (.b) (0.5 − p) × 60 px.
+ *     p = avance de la banda por la pantalla (alScroll). Se mueve la foto completa: nunca asoma un hueco.
+ *     Con menos movimiento o sin JS, todo quieto.
+ */
 import Foto from './Foto.astro';
 import { lugar } from '../data/sitio';
 
@@ -45,6 +51,10 @@ const [fotoA, fotoB] = lugar.fotos;
     overflow: hidden;
   }
   .borde svg { width: 200%; height: 60px; max-width: none; }
+
+  /* A6: will-change solo mientras la banda está en pantalla */
+  .ola.mueve .borde svg,
+  .ola.mueve .pila :global(.ph) { will-change: transform; }
   .borde path { fill: var(--hoja); }
 
   .reticula { align-items: center; row-gap: var(--esp-7); }
@@ -84,3 +94,21 @@ const [fotoA, fotoB] = lugar.fotos;
     .pila { grid-column: 8 / span 5; height: clamp(320px, 36vw, 480px); }
   }
 </style>
+
+<script>
+  import { alScroll, observarVisible, reduce } from '../scripts/movimiento';
+
+  const banda = document.getElementById('lugar');
+  const ola = document.getElementById('olaSvg');
+  const fotoA = banda?.querySelector<HTMLElement>('.pila .a');
+  const fotoB = banda?.querySelector<HTMLElement>('.pila .b');
+
+  if (banda && ola && fotoA && fotoB && !reduce) {
+    observarVisible(banda, (v) => banda.classList.toggle('mueve', v));
+    alScroll(banda, ({ p }) => {
+      ola.style.transform = `translate3d(${(-p * 50).toFixed(2)}%, 0, 0)`;
+      fotoA.style.transform = `translate3d(0, ${((0.5 - p) * 160).toFixed(1)}px, 0)`;
+      fotoB.style.transform = `translate3d(0, ${((0.5 - p) * 60).toFixed(1)}px, 0)`;
+    });
+  }
+</script>
