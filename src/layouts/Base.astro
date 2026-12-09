@@ -16,7 +16,7 @@ interface Props {
   imagen?: string;
 }
 
-const { titulo, descripcion, imagen = '/og.png' } = Astro.props;
+const { titulo, descripcion, imagen = '/og.jpg' } = Astro.props;
 // Las URL absolutas (canonical, og:url, og:image) solo existen si astro.config tiene `site`.
 const canonica = Astro.site ? new URL(Astro.url.pathname, Astro.site) : undefined;
 const imagenAbs = Astro.site ? new URL(imagen, Astro.site) : undefined;
