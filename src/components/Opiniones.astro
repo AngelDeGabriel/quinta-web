@@ -1,6 +1,6 @@
 ---
 /**
- * 11 · Opiniones (de ejemplo), sobre Noche.
+ * 11 · Opiniones, sobre Noche.
  * Sin JS o con "menos movimiento": 4 tarjetas en retícula (carrusel en celular), fondo Noche fijo.
  *
  * A12 · Cierre:
@@ -20,7 +20,6 @@ import { opiniones } from '../data/sitio';
       <h2 class="rv" id="titulo-opiniones">Lo que dicen las familias</h2>
       <p class="sub" id="mazoAyuda" hidden>Toque la tarjeta o el botón para pasar a la siguiente.</p>
       <button class="btn btn--foco siguiente" id="sig" type="button" hidden>Siguiente opinión</button>
-      <p class="nota">Opiniones de ejemplo para la demo.</p>
       <p class="sr-only" id="mazoAviso" aria-live="polite"></p>
     </div>
 
@@ -42,7 +41,6 @@ import { opiniones } from '../data/sitio';
 
 <style>
   .mazo-wrap { align-items: start; }
-  .cabeza .nota { color: var(--gris-claro); }
 
   /* Celular: carrusel */
   .mazo {
@@ -90,9 +88,6 @@ import { opiniones } from '../data/sitio';
   }
 
   /* ───────── A12 · Mazo (.baraja, la pone el script) ───────── */
-  /* Mientras el bloque está claro, la nota usa el gris para fondo claro (cambia con el texto) */
-  :global(.final.anima) .cabeza .nota { color: var(--gris); transition: color 700ms ease-out; }
-  :global(.final.anima.noche) .cabeza .nota { color: var(--gris-claro); }
   .sub { margin: 0 0 var(--esp-4); max-width: 34ch; }
   .siguiente { margin-bottom: var(--esp-4); }
 

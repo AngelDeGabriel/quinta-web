@@ -11,11 +11,10 @@
  */
 import BotonWhatsApp from './BotonWhatsApp.astro';
 import BotonPausa from './BotonPausa.astro';
-import { pie, nombre, monograma, aviso, ciudad } from '../data/sitio';
-import { telefonoVisible } from '../lib/whatsapp';
+import { pie, nombre, monograma, ciudad } from '../data/sitio';
 
 const letras = [...pie.gigante];
-const banda = ['Consultar fecha', `WhatsApp ${telefonoVisible()}`, 'Bodas', 'XV años'];
+const banda = ['Consultar fecha', 'Bodas', 'XV años'];
 ---
 
 <footer id="fecha">
@@ -49,7 +48,6 @@ const banda = ['Consultar fecha', `WhatsApp ${telefonoVisible()}`, 'Bodas', 'XV 
   </div>
 
   <div class="pie wrap">
-    <p class="aviso">{aviso}</p>
     <p>{nombre} · {ciudad}</p>
   </div>
 </footer>
@@ -108,7 +106,6 @@ const banda = ['Consultar fecha', `WhatsApp ${telefonoVisible()}`, 'Bodas', 'XV 
     color: var(--gris-claro);
   }
   .pie p { margin: 0; }
-  .aviso { color: var(--cal); font-weight: 500; }
 
   @media (min-width: 820px) {
     .sello { display: block; }

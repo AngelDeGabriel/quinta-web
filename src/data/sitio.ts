@@ -1,8 +1,7 @@
 /**
- * Datos únicos del sitio · Quinta Los Almendros (demo de portafolio OBSI).
- * Fuente de verdad del contenido: docs/mapa.md y la demo del Lab.
+ * Datos únicos del sitio · Quinta Los Almendros.
+ * Fuente de verdad del contenido: docs/mapa.md.
  *
- * Todo lo marcado "de ejemplo" es inventado para la demo.
  * Fotos reales: JPG de máx. 2000 px y sin EXIF en src/assets/fotos/<sección>/.
  * Se asignan con foto('<sección>/<archivo>', alt, posición): astro:assets genera los WebP.
  */
@@ -46,7 +45,11 @@ export const nombre = 'Quinta Los Almendros';
 export const monograma = 'LA';
 export const ciudad = 'Gutiérrez Zamora, Veracruz';
 
-/** Número de WhatsApp con código de país, sin espacios ni signos. ÚNICO lugar donde vive. */
+/**
+ * CAMBIAR AQUÍ el número real del cliente: 52 + 10 dígitos, sin espacios ni signos (p. ej. '5217841234567').
+ * Es el ÚNICO lugar donde vive: lo usan todos los botones de WhatsApp (menú, inicio, paquetes, ubicación,
+ * pie y botón flotante). Este es un número de prueba.
+ */
 export const whatsapp = '5210000000000';
 
 /** Mensaje base que se abre en WhatsApp. */
@@ -62,19 +65,14 @@ export const seo = {
 export const direccion = {
   linea1: 'Camino a Los Almendros s/n',
   linea2: 'Gutiérrez Zamora, Veracruz',
-  nota: 'Dirección de ejemplo',
   /** Búsqueda para el botón "Abrir en Google Maps". */
   mapsConsulta: 'Gutiérrez Zamora, Veracruz',
-  /** Imagen fija del mapa (sin iframe, para no cargar peso). */
-  mapa: { texto: 'Mapa estilizado de la zona', aspecto: '4/3' } as FotoDato,
 };
 
 export const horarios = {
   visitas: 'Lunes a sábado, de 10:00 a 18:00, con cita.',
   eventos: 'Eventos de hasta 8 horas; la música termina a las 3:00 a. m.',
 };
-
-export const aviso = 'Sitio de demostración de OBSI. Negocio, fotos y opiniones de ejemplo.';
 
 /* ───────── Menú ───────── */
 
@@ -141,7 +139,7 @@ export const marco = {
   lema: 'De la ceremonia en el jardín al último baile en la pista.',
 };
 
-/* Proporciones de la demo: las verticales se recortan en los huecos 4:3 */
+/* Proporciones 4:5 y 4:3: las verticales se recortan en los huecos 4:3 */
 const fotosFrente = [
   foto('galeria/galeria-02', 'Invitados graban con sus celulares a los novios', 'center 35%'),
   fotoXvPastel,
@@ -198,7 +196,7 @@ export const nosotros = {
   ],
 };
 
-/* ───────── 6 · Eventos (de ejemplo) ───────── */
+/* ───────── 6 · Eventos ───────── */
 
 const fotosEventos = [
   foto('galeria/galeria-03', 'Novios salen entre invitados que los celebran con los brazos en alto'),
@@ -216,7 +214,7 @@ export const eventos = [
   { nombre: 'Cena de fin de año', detalle: 'Empresa · 150 invitados' },
 ].map((e, i) => ({ ...e, foto: { texto: e.nombre, aspecto: '4/5', ...fotosEventos[i] } as FotoDato }));
 
-/* ───────── 7 · Paquetes (precios de ejemplo) ───────── */
+/* ───────── 7 · Paquetes ───────── */
 
 export interface Paquete {
   nombre: string;
@@ -281,7 +279,7 @@ export const espacios = [
   { nombre: 'Terraza de cóctel', detalle: 'Recepción antes de la cena', capacidad: '' },
 ].map((e, i) => ({ ...e, foto: { texto: e.nombre, aspecto: '4/5', ...fotosEspacios[i] } as FotoDato }));
 
-/* ───────── 9 · Preguntas (respuestas de ejemplo) ───────── */
+/* ───────── 9 · Preguntas ───────── */
 
 export const preguntas = [
   {
@@ -315,7 +313,7 @@ export const preguntas = [
   },
 ];
 
-/* ───────── 11 · Opiniones (de ejemplo) ───────── */
+/* ───────── 11 · Opiniones ───────── */
 
 /* Repetidas de la cinta, la galería y Eventos: quedan lejos de su original */
 const fotosOpiniones = [fotoBeso, fotoXvPastel, fotoSalonFlores, fotoEmpresa];

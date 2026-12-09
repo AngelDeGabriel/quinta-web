@@ -35,6 +35,7 @@ Cada tag apunta al **merge** de esa animación en `main`, así que regresar a un
 | `v0.12-paquetes-escalera` | A10: en escritorio, las 3 tarjetas de Paquetes entran en escalera (0, 70 y 140 px) y se alinean con el scroll; al pasar el mouse, Esencial y Todo incluido se pintan de Selva. |
 | `v0.13-espacios-cursor` | A11: con mouse, la foto de cada espacio sigue al cursor con retraso suave y el nombre pasa a cursiva; con teclado, la foto queda fija junto a la fila; en celular, miniaturas. |
 | `v1.0-sitio-completo` | A12: el cierre pasa a Noche al entrar, mazo de opiniones, "Los Almendros" letra por letra, banda dorada y sello que gira (con pausa). Sitio completo con las 12 animaciones. |
+| `v1.1-cliente-real` | Versión para mostrar como web real del cliente: sin avisos de demo ni etiquetas "de ejemplo", banda sin número y mapa ilustrado en SVG en Ubicación. |
 
 *(Se agrega un renglón con cada animación nueva: `v0.2-curva-y-revelado`, `v0.3-cortina-entrada`, …)*
 
