@@ -34,7 +34,6 @@ import { precio } from '../lib/whatsapp';
             </ul>
             <p class="pq__precio">
               <span class="desde">desde</span> {precio(p.desde)}
-              <span class="ejemplo">precio de ejemplo</span>
             </p>
             <BotonWhatsApp
               texto={`Consultar paquete ${p.nombre}`}
@@ -129,14 +128,6 @@ import { precio } from '../lib/whatsapp';
     font: 400 2.25rem/1 var(--serif);
   }
   .desde { font: 500 .875rem var(--sans); }
-  .ejemplo {
-    display: block;
-    margin-top: 6px;
-    font: 500 .75rem/1.2 var(--sans);
-    letter-spacing: .06em;
-    text-transform: uppercase;
-    opacity: .85;
-  }
   .pq :global(.pq__boton) { width: 100%; }
 
   @media (min-width: 820px) {
