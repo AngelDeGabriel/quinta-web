@@ -132,12 +132,12 @@ export const lugar = {
 export const marco = {
   titulo: 'Un lugar para celebrar juntos',
   video: {
-    texto: 'Resumen de una boda, 8–12 s sin audio (en celular, foto de respaldo)',
+    texto: 'Recorrido por el salón, 8–12 s sin audio (en celular, foto de respaldo)',
     aspecto: '16/9',
-    ...foto('marco/video-respaldo', 'Salón de boda decorado con un techo de flores blancas y cientos de focos colgantes'),
+    ...foto('marco/video-respaldo', 'Recorrido por el salón: techo de flores blancas y cientos de focos colgantes'),
   } satisfies FotoDato,
   /** Video de 12 s sin audio, en public/. Solo en escritorio y sin "menos movimiento". */
-  videoSrc: '/video/resumen-boda.mp4',
+  videoSrc: '/video/recorrido-salon.mp4',
   lema: 'De la ceremonia en el jardín al último baile en la pista.',
 };
 

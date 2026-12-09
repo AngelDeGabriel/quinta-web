@@ -27,6 +27,7 @@ Cada tag apunta al **merge** de esa animación en `main`, así que regresar a un
 | `v0.4-hero-titular` | A3: renglones del titular que suben, frase que rota letra por letra (evento `frase:cambio`), textos laterales y botón que aparecen. |
 | `v0.5-hero-cinta` | A4: cinta de fotos infinita (40 s) con pausa por mouse, teclado, fuera de vista y botón de pausa. |
 | `v0.6-fotos-reales` | Fotos reales del cliente en todas las secciones (WebP con srcset, sin EXIF), video de 12 s en el marco con foto de respaldo y botón de pausa, e imagen para compartir. |
+| `v0.7-hero-rastro` | A5: rastro de fotos tras el cursor en el inicio (solo con mouse) con una copia clara del titular dentro. También: el video del marco pasa a "Recorrido por el salón" (`recorrido-salon.mp4`). |
 
 *(Se agrega un renglón con cada animación nueva: `v0.2-curva-y-revelado`, `v0.3-cortina-entrada`, …)*
 
