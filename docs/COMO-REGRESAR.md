@@ -32,6 +32,7 @@ Cada tag apunta al **merge** de esa animación en `main`, así que regresar a un
 | `v0.9-marco-galeria` | A7: con el scroll, el marco del video se cierra en el monograma "LA" y suben 16 fotos de la galería en 2 capas, con pies que describen cada foto. |
 | `v0.10-nosotros-palabras` | A8: el párrafo de "Sobre la quinta" se ilumina palabra por palabra al bajar; el lector de pantalla lo lee completo una vez. |
 | `v0.11-eventos-acordeon` | A9: en escritorio, el panel de Eventos con mouse, clic o foco se abre y su foto se enfoca; en celular sigue el carrusel. |
+| `v0.12-paquetes-escalera` | A10: en escritorio, las 3 tarjetas de Paquetes entran en escalera (0, 70 y 140 px) y se alinean con el scroll; al pasar el mouse, Esencial y Todo incluido se pintan de Selva. |
 
 *(Se agrega un renglón con cada animación nueva: `v0.2-curva-y-revelado`, `v0.3-cortina-entrada`, …)*
 

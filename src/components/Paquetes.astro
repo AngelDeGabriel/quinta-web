@@ -1,7 +1,12 @@
 ---
 /**
  * 7 · Paquetes. 3 niveles; "Celebración" destacado. Cada botón manda el paquete en el mensaje.
- * Listo para A10: .paq#paq > .pq (escalera de 70 px × número).
+ *
+ * A10 · Escalera: en escritorio, al entrar cada tarjeta empieza 70 px × su número más abajo (0, 70, 140 px)
+ * y se alinean con el scroll (fórmula de la demo). En celular, "menos movimiento" o sin JS: alineadas y quietas.
+ * Hover (o toque): Esencial y Todo incluido se pintan de Selva como la demo. El fondo es una capa que aparece
+ * con opacity; el color del texto cambia con una transición de color (única excepción, solo al pasar el mouse).
+ * Celebración no cambia: sigue siendo la única con anillo dorado, etiqueta y botón dorado.
  */
 import Foto from './Foto.astro';
 import BotonWhatsApp from './BotonWhatsApp.astro';
@@ -50,6 +55,8 @@ import { precio } from '../lib/whatsapp';
   .paq { row-gap: var(--gutter); align-items: stretch; }
 
   .pq {
+    position: relative;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     gap: var(--esp-4);
@@ -58,6 +65,31 @@ import { precio } from '../lib/whatsapp';
     background: var(--papel);
     color: var(--selva);
   }
+  /* Hover: capa Selva detrás del contenido */
+  .pq::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: var(--selva);
+    opacity: 0;
+    transition: opacity 300ms ease-out;
+  }
+  .pq:not(.destacado) { transition: color 300ms ease-out; }
+  .pq:not(.destacado) :global(.pq__boton) {
+    transition: background-color 300ms ease-out, color 300ms ease-out, transform 160ms var(--ease);
+  }
+  .pq:not(.destacado):active { color: var(--cal); }
+  .pq:not(.destacado):active::before { opacity: 1; }
+  .pq:not(.destacado):active :global(.pq__boton) { background: var(--cal); color: var(--selva); }
+  @media (hover: hover) and (pointer: fine) {
+    .pq:not(.destacado):hover { color: var(--cal); }
+    .pq:not(.destacado):hover::before { opacity: 1; }
+    .pq:not(.destacado):hover :global(.pq__boton) { background: var(--cal); color: var(--selva); }
+    .pq:not(.destacado):hover :global(.pq__boton:hover) { background: #fff; }
+  }
+
   .pq.destacado {
     background: var(--selva);
     color: var(--cal);
@@ -109,5 +141,45 @@ import { precio } from '../lib/whatsapp';
 
   @media (min-width: 820px) {
     .pq { grid-column: span 4; }
+    /* A10: will-change solo con la sección en pantalla */
+    .paq.mueve .pq { will-change: transform; }
   }
 </style>
+
+<script>
+  import { reduce, limitar, alScroll, observarVisible } from '../scripts/movimiento';
+
+  const seccion = document.getElementById('paquetes');
+  const rejilla = document.getElementById('paq');
+
+  if (seccion && rejilla && !reduce) {
+    const tarjetas = [...rejilla.querySelectorAll<HTMLElement>('.pq')];
+    const escritorio = matchMedia('(min-width: 820px)');
+    let previo: string[] = [];
+
+    alScroll(seccion, ({ alto: h }) => {
+      // Celular: apiladas sin escalera
+      if (!escritorio.matches) {
+        if (previo.length) {
+          tarjetas.forEach((t) => (t.style.transform = ''));
+          previo = [];
+        }
+        return;
+      }
+      const r = rejilla.getBoundingClientRect();
+      const t = 1 - Math.pow(1 - limitar((h - r.top) / (h * 0.7)), 2);
+      tarjetas.forEach((el, i) => {
+        const y = ((1 - t) * i * 70).toFixed(1);
+        if (y !== previo[i]) {
+          previo[i] = y;
+          el.style.transform = `translate3d(0, ${y}px, 0)`;
+        }
+      });
+    });
+
+    observarVisible(rejilla, (v) => rejilla.classList.toggle('mueve', v));
+  }
+
+  // iOS solo aplica :active (el "toque" de la ficha) si hay un escucha táctil
+  document.getElementById('paq')?.addEventListener('touchstart', () => {}, { passive: true });
+</script>
