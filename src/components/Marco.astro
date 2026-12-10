@@ -288,6 +288,13 @@ const estilo = ([izq, ancho]: number[], aspecto: string) => `left:${izq}%;--w:${
     .anima .fr { width: 78vw; }
     /* La frase queda arriba del botón flotante de WhatsApp (16 px + 56 px + 16 px de aire) */
     .anima .lema { bottom: max(7vh, 88px); }
+    /* "Galería" sobre una placa Cal: se lee aunque pase una foto por detrás */
+    .anima .galt {
+      padding: 10px 14px 2px;
+      margin-left: -14px;
+      border-radius: 6px;
+      background: var(--cal);
+    }
     .sf { width: calc(var(--w) * 1.9vw); }
     .pie { font-size: 11px; left: 8px; bottom: 6px; }
   }
@@ -398,9 +405,10 @@ const estilo = ([izq, ancho]: number[], aspecto: string) => `left:${izq}%;--w:${
         actualizarVideo();
       }
 
-      // Frase y título se van
+      // Frase y título se van. La frase termina en p 0.30, antes de que aparezca "Galería" (logo, p ≈ 0.31),
+      // para que nunca se encimen
       const fo = limitar((p - 0.3) / 0.15);
-      lema.style.opacity = (1 - fo).toFixed(2);
+      lema.style.opacity = (1 - limitar((p - 0.22) / 0.08)).toFixed(2);
       titulo.style.opacity = (1 - fo * 0.7 - limitar((p - 0.5) / 0.1) * 0.3).toFixed(2);
 
       // Fase 2: el logo se encoge a ~56 % del alto bajo la barra (≈ 52 % de la pantalla, como la demo)
