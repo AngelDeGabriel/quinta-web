@@ -212,7 +212,7 @@ const minis = await Promise.all(
     color: var(--gris);
     transition: opacity 300ms ease-out;
   }
-  .desliza span { display: inline-block; color: var(--foco); }
+  .desliza span { display: inline-block; } /* mismo color que el texto: el dorado sobre Cal no se lee */
   .desliza.listo { opacity: 0; }
   .puntos { display: flex; margin-left: -18px; } /* el primer punto se alinea con el borde del texto */
   .punto {
