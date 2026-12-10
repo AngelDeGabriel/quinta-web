@@ -8,6 +8,8 @@
  *     (capa con opacity; el texto cambia con transición de color, ver global.css).
  *   - Mazo (.baraja): las 4 tarjetas encimadas (10 / 8 px y un giro cada una). Con clic en la tarjeta o en
  *     "Siguiente opinión", la de arriba sale girando y pasa al fondo (450 ms). Solo transform.
+ *     En táctil también se desliza: la tarjeta sigue al dedo y, a más de 70 px, sale hacia ese lado.
+ *     Contador visible "1 de 4" junto al botón.
  *     El lector de pantalla lee las 4 completas; al pulsar el botón se anuncia "Opinión N de 4".
  */
 import Foto from './Foto.astro';
@@ -19,7 +21,10 @@ import { opiniones } from '../data/sitio';
     <div class="cabeza">
       <h2 class="rv" id="titulo-opiniones">Lo que dicen las familias</h2>
       <p class="sub" id="mazoAyuda" hidden>Toque la tarjeta o el botón para pasar a la siguiente.</p>
-      <button class="btn btn--foco siguiente" id="sig" type="button" hidden>Siguiente opinión</button>
+      <div class="acciones">
+        <button class="btn btn--foco siguiente" id="sig" type="button" hidden>Siguiente opinión</button>
+        <p class="contador" id="mazoCont" aria-hidden="true" hidden><b>1</b> de {opiniones.length}</p>
+      </div>
       <p class="sr-only" id="mazoAviso" aria-live="polite"></p>
     </div>
 
@@ -89,7 +94,9 @@ import { opiniones } from '../data/sitio';
 
   /* ───────── A12 · Mazo (.baraja, la pone el script) ───────── */
   .sub { margin: 0 0 var(--esp-4); max-width: 34ch; }
-  .siguiente { margin-bottom: var(--esp-4); }
+  .acciones { display: flex; align-items: center; gap: var(--esp-4); margin-bottom: var(--esp-4); }
+  .contador { margin: 0; font-size: 1rem; opacity: .8; } /* mismo color que el texto (cambia con el fondo Noche) */
+  .contador b { font-weight: 500; color: var(--foco); }
 
   .baraja .mazo {
     display: grid;
@@ -101,6 +108,7 @@ import { opiniones } from '../data/sitio';
     margin: var(--esp-6) 0 0;
     padding: 0 30px 24px 0; /* lugar para las tarjetas de atrás (hasta 30 / 24 px) */
   }
+  .baraja .mazo { touch-action: pan-y; } /* deslizar de lado mueve la tarjeta; de arriba abajo, la página */
   .baraja .carta {
     grid-area: 1 / 1;
     cursor: pointer;
@@ -120,7 +128,7 @@ import { opiniones } from '../data/sitio';
 </style>
 
 <script>
-  import { reduce } from '../scripts/movimiento';
+  import { reduce, fino } from '../scripts/movimiento';
 
   const final = document.getElementById('final');
   const seccion = document.getElementById('opiniones');
@@ -149,6 +157,11 @@ import { opiniones } from '../data/sitio';
     boton.hidden = false;
     ayuda.hidden = false;
 
+    const contador = document.getElementById('mazoCont');
+    const numero = contador?.querySelector('b');
+    if (contador) contador.hidden = false;
+    if (!fino) ayuda.textContent = 'Deslice o toque la tarjeta para pasar a la siguiente.';
+
     const acomodar = () =>
       orden.forEach((c, i) => {
         c.style.zIndex = String(orden.length - i);
@@ -156,23 +169,69 @@ import { opiniones } from '../data/sitio';
       });
     acomodar();
 
-    // La de arriba sale girando y, a los 320 ms, pasa al fondo
-    const siguiente = () => {
+    // La de arriba sale girando (a la izquierda, o hacia donde se deslizó) y, a los 320 ms, pasa al fondo
+    const siguiente = (lado = -1) => {
       if (ocupado) return;
       ocupado = true;
       const arriba = orden[0];
       arriba.style.willChange = 'transform';
-      arriba.style.transform = 'translate(-60%, -6%) rotate(-12deg)';
+      arriba.style.transition = '';
+      arriba.style.transform = `translate(${lado * 60}%, -6%) rotate(${lado * 12}deg)`;
       setTimeout(() => {
         orden.push(orden.shift()!);
         acomodar();
         ocupado = false;
-        aviso.textContent = `Opinión ${cartas.indexOf(orden[0]) + 1} de ${cartas.length}`;
+        const n = cartas.indexOf(orden[0]) + 1;
+        aviso.textContent = `Opinión ${n} de ${cartas.length}`;
+        if (numero) numero.textContent = String(n);
         setTimeout(() => (arriba.style.willChange = ''), 460);
       }, 320);
     };
 
-    boton.addEventListener('click', siguiente);
-    mazo.addEventListener('click', siguiente);
+    // Deslizar con el dedo: la tarjeta sigue al dedo; a más de 70 px sale hacia ese lado, si no regresa
+    let x0 = 0;
+    let y0 = 0;
+    let dx = 0;
+    let arrastra = false;
+    let recienArrastro = false;
+    mazo.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || ocupado) return;
+      x0 = e.clientX;
+      y0 = e.clientY;
+      dx = 0;
+      arrastra = false;
+    });
+    mazo.addEventListener('pointermove', (e) => {
+      if (e.pointerType === 'mouse' || ocupado || !e.isPrimary || x0 === 0) return;
+      dx = e.clientX - x0;
+      if (!arrastra) {
+        if (Math.abs(dx) < 8 || Math.abs(dx) < Math.abs(e.clientY - y0)) return;
+        arrastra = true;
+        mazo.setPointerCapture(e.pointerId);
+        orden[0].style.willChange = 'transform';
+        orden[0].style.transition = 'none';
+      }
+      orden[0].style.transform = `translate(${dx.toFixed(1)}px, 0) rotate(${(giros[0] + dx * 0.06).toFixed(2)}deg)`;
+    });
+    const soltar = () => {
+      x0 = 0;
+      if (!arrastra) return;
+      arrastra = false;
+      recienArrastro = true;
+      setTimeout(() => (recienArrastro = false), 60);
+      if (Math.abs(dx) > 70) siguiente(Math.sign(dx));
+      else {
+        orden[0].style.transition = '';
+        acomodar();
+        setTimeout(() => (orden[0].style.willChange = ''), 460);
+      }
+    };
+    mazo.addEventListener('pointerup', soltar);
+    mazo.addEventListener('pointercancel', soltar);
+
+    boton.addEventListener('click', () => siguiente());
+    mazo.addEventListener('click', () => {
+      if (!recienArrastro) siguiente();
+    });
   }
 </script>
