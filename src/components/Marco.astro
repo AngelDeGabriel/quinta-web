@@ -298,7 +298,10 @@ const estilo = ([izq, ancho]: number[], aspecto: string) => `left:${izq}%;--w:${
       background: var(--cal);
     }
     .sf { width: calc(var(--w) * 1.9vw); }
-    .pie { font-size: 11px; left: 8px; bottom: 6px; }
+    /* Textos decorativos que a este tamaño no se leen (pies a 11 px, nombre de la placa a 7–8 px):
+       se ocultan; las fotos, su degradado y todo el movimiento siguen igual */
+    .pie,
+    .mono small { display: none; }
   }
 
   /* Celular: letra de 16 px (fila 5 de la revisión UX) */
