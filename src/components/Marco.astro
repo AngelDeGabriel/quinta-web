@@ -12,8 +12,9 @@
  * Solo transform y opacity. Lo que la demo hace con clip-path se hace así:
  *   - video que se cierra: .media escala scaleX(s) y recorta; .media__in escala 1/s (el video no se deforma).
  *   - cortina dorada: la máscara .oro baja de −101 % a 0 y el corchete dorado sube de +101 % a 0.
- * Video: la foto de respaldo siempre está; en escritorio (sin "menos movimiento" ni ahorro de datos)
- * el video se carga al verse y se pausa fuera de vista, con el marco cerrado o con el botón.
+ * Video: la foto de respaldo siempre está; el video (también en celular) se carga al verse y se pausa
+ * fuera de vista, con el marco cerrado o con el botón. Solo foto con "menos movimiento", ahorro de datos
+ * (navigator.connection.saveData) o en equipos débiles (lite).
  */
 import Foto from './Foto.astro';
 import BotonPausa from './BotonPausa.astro';
@@ -291,7 +292,7 @@ const estilo = ([izq, ancho]: number[], aspecto: string) => `left:${izq}%;--w:${
 </style>
 
 <script>
-  import { reduce, limitar, alScroll, observarVisible } from '../scripts/movimiento';
+  import { reduce, lite, limitar, alScroll, observarVisible } from '../scripts/movimiento';
 
   const seccion = document.getElementById('marco');
   const fr = document.getElementById('fr');
@@ -305,11 +306,11 @@ const estilo = ([izq, ancho]: number[], aspecto: string) => `left:${izq}%;--w:${
   const boton = document.getElementById('mPausa');
   const ahorro = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
 
-  /* ── Video (solo escritorio, sin "menos movimiento" ni ahorro de datos) ── */
+  /* ── Video (sin "menos movimiento", ahorro de datos ni equipo débil) ── */
   let cerrado = false; // el marco ya se cerró en el logo: el video no se ve
   let actualizarVideo = () => {};
 
-  if (video && boton && !reduce && !ahorro && matchMedia('(min-width: 820px)').matches) {
+  if (video && boton && !reduce && !ahorro && !lite) {
     let detenido = false;
     let visible = false;
 
