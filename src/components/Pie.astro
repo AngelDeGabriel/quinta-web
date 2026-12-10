@@ -154,6 +154,14 @@ const banda = ['Consultar fecha', 'Bodas', 'XV años'];
     top: 50%;
     margin-top: -22px;
   }
+  /* Pantallas angostas: el sello se achica para caber junto al botón (que mide ~255 px con letra de 16 px) */
+  @media (max-width: 429.98px) {
+    .accion { column-gap: var(--esp-3); }
+    .sello { width: 72px; }
+  }
+  @media (max-width: 379.98px) {
+    .sello { width: 52px; }
+  }
   /* Celular: a la izquierda, así nunca queda bajo el botón flotante de WhatsApp (abajo a la derecha) */
   @media (max-width: 819.98px) {
     .banda__pausa { right: auto; left: var(--margen); }
