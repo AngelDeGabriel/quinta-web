@@ -37,6 +37,7 @@ Cada tag apunta al **merge** de esa animación en `main`, así que regresar a un
 | `v1.0-sitio-completo` | A12: el cierre pasa a Noche al entrar, mazo de opiniones, "Los Almendros" letra por letra, banda dorada y sello que gira (con pausa). Sitio completo con las 12 animaciones. |
 | `v1.1-cliente-real` | Versión para mostrar como web real del cliente: sin avisos de demo ni etiquetas "de ejemplo", banda sin número y mapa ilustrado en SVG en Ubicación. |
 | `v1.2-netlify` | `site` en astro.config: https://quinta-losalmendros.netlify.app. Vuelven el canonical, og:url y og:image con URL absoluta. |
+| `v1.3-celular` | En celular (< 820 px o táctil) todas las animaciones se ven: rastro con el dedo y pasada automática (A5), video del marco también en celular salvo lite o ahorro de datos (A7), carrusel que enfoca al deslizar (A9), escalera vertical (A10), cortina en miniaturas y fila activa (A11) y sello junto al botón (A12). |
 
 *(Se agrega un renglón con cada animación nueva: `v0.2-curva-y-revelado`, `v0.3-cortina-entrada`, …)*
 
