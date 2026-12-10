@@ -163,6 +163,13 @@ import { enlaceWhatsApp } from '../lib/whatsapp';
   @media (min-width: 820px) {
     .nav__boton { display: none; }
     .nav__enlaces { display: flex; gap: var(--esp-5); }
+    .nav__enlaces a,
+    .nav__cta { white-space: nowrap; }
+  }
+  /* 820–1079 px: con 5 enlaces no cabe el nombre completo; queda el monograma (el enlace lo sigue leyendo) */
+  @media (min-width: 820px) and (max-width: 1079.98px) {
+    .nav__nombre { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    .nav__enlaces { gap: var(--esp-4); }
   }
 
   @media (prefers-reduced-motion: reduce) {

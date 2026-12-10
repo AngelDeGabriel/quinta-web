@@ -81,6 +81,7 @@ export const menu = [
   { texto: 'Paquetes', href: '#paquetes' },
   { texto: 'Espacios', href: '#espacios' },
   { texto: 'Preguntas', href: '#preguntas' },
+  { texto: 'Cómo llegar', href: '#ubicacion' },
 ];
 
 /* ───────── 2 · Inicio ───────── */
