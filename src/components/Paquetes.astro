@@ -139,6 +139,13 @@ import { precio } from '../lib/whatsapp';
     .pq { grid-column: span 4; }
   }
 
+  /* Tableta (600–819 px): foto más baja (16:7, recortada sin deformar) y lista en 2 columnas */
+  @media (min-width: 600px) and (max-width: 819.98px) {
+    .pq :global(.foto) { aspect-ratio: 16 / 7 !important; } /* gana al aspect-ratio en línea de Foto */
+    .pq__lista { columns: 2; column-gap: var(--esp-5); }
+    .pq__lista li { break-inside: avoid; }
+  }
+
   /* Celular: letra de 16 px (fila 5 de la revisión UX) */
   @media (max-width: 819.98px) {
     .pq__resumen, .pq__lista, .desde { font-size: 1rem; }
