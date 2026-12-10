@@ -12,7 +12,7 @@
  * Solo transform y opacity. Lo que la demo hace con clip-path se hace así:
  *   - video que se cierra: .media escala scaleX(s) y recorta; .media__in escala 1/s (el video no se deforma).
  *   - cortina dorada: la máscara .oro baja de −101 % a 0 y el corchete dorado sube de +101 % a 0.
- * Video: la foto de respaldo siempre está; el video (también en celular) se carga al verse y se pausa
+ * Video: la foto de respaldo siempre está; el video (en celular, la versión ligera de 540p) se carga al verse y se pausa
  * fuera de vista, con el marco cerrado o con el botón. Solo foto con "menos movimiento", ahorro de datos
  * (navigator.connection.saveData) o en equipos débiles (lite).
  */
@@ -44,7 +44,7 @@ const estilo = ([izq, ancho]: number[], aspecto: string) => `left:${izq}%;--w:${
       <div class="media" id="media">
         <div class="media__in" id="mediaIn">
           <Foto dato={marco.video} relleno sizes="(max-width: 820px) 90vw, 820px" anchos={[480, 820, 1200, 1640]} />
-          <video class="media__video" id="mVideo" data-src={marco.videoSrc} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
+          <video class="media__video" id="mVideo" data-src={marco.videoSrc} data-src-movil={marco.videoSrcMovil} muted loop playsinline preload="none" aria-hidden="true" tabindex="-1"></video>
         </div>
       </div>
       <div class="lado l" id="brL" aria-hidden="true"><i class="br"></i><span class="oro"><i class="br"></i></span></div>
@@ -325,7 +325,8 @@ const estilo = ([izq, ancho]: number[], aspecto: string) => `left:${izq}%;--w:${
 
     actualizarVideo = () => {
       if (!visible || detenido || cerrado) return video.pause();
-      if (!video.src) video.src = video.dataset.src || '';
+      // Celular: versión ligera de 540p; escritorio: la original
+      if (!video.src) video.src = (matchMedia('(max-width: 819.98px)').matches ? video.dataset.srcMovil : video.dataset.src) || '';
       video.play().catch(() => {}); // si el navegador no deja reproducir, queda la foto
     };
 
