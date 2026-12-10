@@ -2,8 +2,11 @@
 /**
  * 6 · Eventos (galería acordeón, A9).
  *
- * Sin JS, con "menos movimiento" o en celular: 5 paneles iguales en fila (escritorio) o carrusel con
- * scroll-snap (< 820 px), con su texto visible y sin movimiento.
+ * Sin JS o con "menos movimiento": 5 paneles iguales en fila (escritorio) o carrusel con scroll-snap
+ * (< 820 px), con su texto visible y sin movimiento.
+ * A9 celular (clase .carru, < 820 px): el mismo carrusel con scroll-snap, ligado al deslizamiento. El panel
+ * encajado queda a escala 1, nítido y con su texto; los de los lados bajan a 0.88 y se desenfocan con la
+ * miniatura borrosa encima (opacidad hasta 0.9). Solo transform y opacity, en un solo cuadro por scroll.
  * A9 (clase .anima, la pone el script en escritorio): el panel con mouse, clic o foco se abre
  * (5 partes de 9) y los demás se angostan, como la demo, pero sin animar el ancho:
  *   - Los 5 paneles miden lo que el abierto y se enciman de izquierda a derecha; al abrir uno solo se
@@ -179,10 +182,15 @@ const minis = await Promise.all(
   /* will-change solo con la sección en pantalla */
   .anima.mueve .p,
   .anima.mueve .cuadro { will-change: transform; }
+
+  /* ───────── A9 · Celular (.carru): el script escribe scale, opacity y translate ───────── */
+  .carru.mueve .ven { will-change: transform; }
+  .carru.mueve .cap { will-change: transform, opacity; }
+  .carru.mueve .mini { will-change: opacity; }
 </style>
 
 <script>
-  import { reduce, lite, observarVisible } from '../scripts/movimiento';
+  import { reduce, lite, limitar, observarVisible } from '../scripts/movimiento';
 
   const acc = document.getElementById('acc');
   const escritorio = matchMedia('(min-width: 820px)');
@@ -192,8 +200,14 @@ const minis = await Promise.all(
     const enfoques = new Map<HTMLElement, Animation[]>();
     const facil = 'cubic-bezier(.22, 1, .36, 1)';
 
-    // En lite, el enfoque es la miniatura que se desvanece: se pide solo entonces
-    if (lite) acc.querySelectorAll<HTMLImageElement>('.mini').forEach((m) => (m.src = m.dataset.src || ''));
+    // La miniatura borrosa se pide solo si se usa: enfoque en lite y desenfoque del carrusel en celular
+    let minisPedidas = false;
+    const pedirMinis = () => {
+      if (minisPedidas) return;
+      minisPedidas = true;
+      acc.querySelectorAll<HTMLImageElement>('.mini').forEach((m) => (m.src = m.dataset.src || ''));
+    };
+    if (lite) pedirMinis();
 
     const enfocar = (p: HTMLElement) => {
       enfoques.get(p)?.forEach((a) => a.cancel());
@@ -227,11 +241,78 @@ const minis = await Promise.all(
       });
     });
 
-    // Escritorio: acordeón; celular: carrusel quieto. Cambia si la ventana cruza los 820 px.
+    /* ── Celular: carrusel que enfoca, ligado al deslizamiento ── */
+    const partes = paneles.map((p) => ({
+      ven: p.querySelector<HTMLElement>('.ven')!,
+      mini: p.querySelector<HTMLElement>('.mini'),
+      cap: p.querySelector<HTMLElement>('.cap')!,
+      previo: '',
+    }));
+    let encajes: number[] = []; // scrollLeft con el que encaja cada panel
+    const medir = () => {
+      const a = acc.getBoundingClientRect().left - acc.scrollLeft;
+      const x0 = paneles[0].getBoundingClientRect().left - a;
+      const max = acc.scrollWidth - acc.clientWidth;
+      // El último no puede llegar al inicio: encaja al final del scroll
+      encajes = paneles.map((p) => Math.min(p.getBoundingClientRect().left - a - x0, max));
+    };
+    const pintarCarrusel = () => {
+      if (!acc.classList.contains('carru')) return;
+      // Avance f en "paneles": 2.5 = a la mitad entre el tercero y el cuarto
+      const s = acc.scrollLeft;
+      let f = encajes.length - 1;
+      for (let k = 0; k < encajes.length - 1; k++) {
+        if (s <= encajes[k + 1]) {
+          f = k + limitar((s - encajes[k]) / (encajes[k + 1] - encajes[k] || 1));
+          break;
+        }
+      }
+      partes.forEach((x, i) => {
+        const d = Math.abs(i - f);
+        const a = d < 0.02 ? 0 : Math.min(1, d); // encajado (±2 % por redondeo de píxeles): nítido
+        const e = 1 - (1 - a) * (1 - a); // misma curva que la escalera (A10)
+        const c = limitar(a * 2.5); // el texto se va en el primer 40 % del camino
+        const clave = `${e.toFixed(3)}|${c.toFixed(3)}`;
+        if (clave === x.previo) return;
+        x.previo = clave;
+        x.ven.style.transform = `scale(${(1 - 0.12 * e).toFixed(4)})`;
+        if (x.mini) x.mini.style.opacity = (0.9 * e).toFixed(3);
+        x.cap.style.opacity = (1 - c).toFixed(3);
+        x.cap.style.transform = `translate3d(0, ${(12 * c).toFixed(2)}px, 0)`;
+      });
+    };
+    let pendiente = false;
+    const pedir = () => {
+      if (pendiente) return;
+      pendiente = true;
+      requestAnimationFrame(() => {
+        pendiente = false;
+        pintarCarrusel();
+      });
+    };
+    acc.addEventListener('scroll', pedir, { passive: true });
+    addEventListener('resize', () => {
+      if (!acc.classList.contains('carru')) return;
+      medir();
+      pedir();
+    }, { passive: true });
+
+    // Escritorio: acordeón; celular: carrusel que enfoca. Cambia si la ventana cruza los 820 px.
     const modo = () => {
       acc.classList.toggle('anima', escritorio.matches);
+      acc.classList.toggle('carru', !escritorio.matches);
       const k = Math.max(0, paneles.findIndex((x) => x.classList.contains('act')));
       paneles.forEach((x, i) => x.classList.toggle('tras', i > k));
+      if (escritorio.matches) {
+        partes.forEach((x) => {
+          x.previo = '';
+          [x.ven, x.mini, x.cap].forEach((el) => el?.removeAttribute('style'));
+        });
+      } else {
+        pedirMinis();
+        medir();
+        pintarCarrusel();
+      }
     };
     modo();
     escritorio.addEventListener('change', modo);
