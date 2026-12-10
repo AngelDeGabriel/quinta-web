@@ -3,7 +3,7 @@
  * 4 · Marco → monograma (A7 ⭐) y galería en 2 capas.
  *
  * Sin JS o con "menos movimiento": recuadro 16:9 quieto entre dos corchetes, frase y "Galería" (siempre visible).
- * Con movimiento (clase .anima, la pone el script): sección de 360vh con el contenido fijo (sticky) y,
+ * Con movimiento (clase .anima, la pone el script): sección de 360vh (260vh en celular) con el contenido fijo (sticky) y,
  * según el avance p (0 → 1), igual que la demo:
  *   1. p 0–0.42: los corchetes se acercan y el video se cierra desde los lados.
  *   2. Al cerrarse: cortina dorada en los corchetes (450 ms), placa con "LA" y el nombre; el logo se encoge
@@ -285,6 +285,8 @@ const estilo = ([izq, ancho]: number[], aspecto: string) => `left:${izq}%;--w:${
   .anima.mueve .lado { will-change: transform; }
 
   @media (max-width: 820px) {
+    /* Celular: 2.6 pantallas de recorrido en lugar de 3.6; las fases (p) son las mismas */
+    .marco.anima { height: 260vh; }
     .anima .fr { width: 78vw; }
     /* La frase queda arriba del botón flotante de WhatsApp (16 px + 56 px + 16 px de aire) */
     .anima .lema { bottom: max(7vh, 88px); }
