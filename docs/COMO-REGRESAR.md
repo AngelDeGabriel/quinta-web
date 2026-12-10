@@ -40,6 +40,7 @@ Cada tag apunta al **merge** de esa animación en `main`, así que regresar a un
 | `v1.3-celular` | En celular (< 820 px o táctil) todas las animaciones se ven: rastro con el dedo y pasada automática (A5), video del marco también en celular salvo lite o ahorro de datos (A7), carrusel que enfoca al deslizar (A9), escalera vertical (A10), cortina en miniaturas y fila activa (A11) y sello junto al botón (A12). |
 | `v1.4-ux-celular` | Revisión de UX en celular: textos de 16 px (etiquetas en mayúsculas a 14 px), nada encimado ni bajo el WhatsApp, video ligero de 540p (1.45 MB) bajo 820 px, fotos más ligeras en pantallas de 3×, carrusel de Eventos con aviso y puntos, mazo de Opiniones que se desliza con contador, marco más corto (260vh), letrero del mapa legible y "Cómo llegar" en el menú. |
 | `v1.4.1-sello` | El botón flotante de WhatsApp sube 76 px cuando Netlify pone su sello "Powered by Netlify" (plan gratuito), que lo tapaba. Sin sello (localhost, otro hosting) queda igual. |
+| `v1.4.2-pie` | En celular, con el sello de Netlify, el pie deja 76 px más abajo para que el WhatsApp flotante no tape su texto al final de la página. |
 
 *(Se agrega un renglón con cada animación nueva: `v0.2-curva-y-revelado`, `v0.3-cortina-entrada`, …)*
 
