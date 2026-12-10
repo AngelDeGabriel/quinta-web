@@ -167,6 +167,11 @@ const banda = ['Consultar fecha', 'Bodas', 'XV años'];
     .banda__pausa { right: auto; left: var(--margen); }
   }
 
+  /* Con el sello de Netlify el botón flotante (solo celular) sube --sello (76 px): el pie crece lo mismo para que no tape el texto */
+  @media (max-width: 819.98px) {
+    :global(html.con-sello) .pie { padding-bottom: calc(var(--esp-8) + 24px + var(--sello)); }
+  }
+
   /* Celular: letra de 16 px (fila 5 de la revisión UX) */
   @media (max-width: 819.98px) {
     .pie { font-size: 1rem; }
