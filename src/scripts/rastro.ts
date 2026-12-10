@@ -1,5 +1,5 @@
 /**
- * A5 · Rastro de fotos detrás del cursor (solo con mouse, sin "menos movimiento").
+ * A5 · Rastro de fotos detrás del cursor o del dedo (sin "menos movimiento").
  *
  * Igual que la demo: cada 140 px de movimiento sale una foto de 190×142 centrada en el cursor,
  * sin giro ni escala; se abre desde el centro en 320 ms y a los 750 ms se cierra en 300 ms.
@@ -12,12 +12,19 @@
  * desde el centro. La capa .rastro__abre escala de 0 a 1 y recorta; .rastro__dentro escala
  * al revés (1/s), así la foto y la copia del titular nunca cambian de tamaño ni de lugar.
  * Los 5 nodos se crean una sola vez y se reciclan. Las fotos se decodifican antes de usarse.
+ *
+ * Celular y táctil: las fotos miden 150×112 (< 820 px) y salen con el dedo: al tocar el inicio y cada
+ * 110 px que recorre el dedo en la pantalla, también mientras desplaza (touchmove pasivo, sin leer el
+ * diseño: la posición del inicio se guarda y se corrige con scrollY). `pasada()` suelta 4 fotos sobre
+ * el titular, para que se vea aunque nadie toque.
  */
 import { EVENTO_FRASE } from './movimiento';
 
-const PASO = 140; // px de movimiento entre fotos
-const ANCHO = 190;
-const ALTO = 142;
+const PASO = 140; // px de movimiento entre fotos (mouse)
+const PASO_DEDO = 110; // px que recorre el dedo entre fotos
+const grande = matchMedia('(min-width: 820px)');
+/** Tamaño de la foto: 190×142 en escritorio, 150×112 en celular (lo mismo que .rastro en CSS). */
+const medida = () => (grande.matches ? [190, 142] : [150, 112]);
 const VIVAS = 5;
 const ABRE = 320; // ms
 const CIERRA_EN = 750; // ms desde que sale
@@ -93,14 +100,15 @@ interface Nodo {
  * `titular` el bloque visual del h1 que se copia y `fotos` las URL (WebP chicos) de la cinta.
  */
 export function iniciarRastro(hero: HTMLElement, capa: HTMLElement, titular: HTMLElement, fotos: string[]) {
+  let tocado = false; // alguien ya tocó el inicio: la pasada automática sobra
   const { abre: kAbre, dentro: kDentro } = cuadros();
 
   // Fotos: se piden y decodifican ya; solo se usan las que estén listas
   const listas: boolean[] = fotos.map(() => false);
-  fotos.forEach((src, k) => {
+  const decodificadas = fotos.map((src, k) => {
     const im = new Image();
     im.src = src;
-    im.decode().then(() => (listas[k] = true), () => {});
+    return im.decode().then(() => (listas[k] = true), () => {});
   });
 
   // Los 5 nodos, una sola vez
@@ -142,12 +150,12 @@ export function iniciarRastro(hero: HTMLElement, capa: HTMLElement, titular: HTM
 
   // Ancho y tamaño de letra de las copias: se ponen cuando el navegador está libre (y al cambiar
   // el tamaño de la ventana), así la primera foto no tiene que acomodar el texto
-  let medida = '';
+  let hecho = '';
   const preparar = () => {
     const ancho = `${titular.getBoundingClientRect().width}px`;
     const letra = getComputedStyle(titular).fontSize;
-    if (medida === ancho + letra) return;
-    medida = ancho + letra;
+    if (hecho === ancho + letra) return;
+    hecho = ancho + letra;
     nodos.forEach((n, i) => {
       n.copia.style.width = ancho;
       n.copia.style.fontSize = letra;
@@ -179,8 +187,9 @@ export function iniciarRastro(hero: HTMLElement, capa: HTMLElement, titular: HTM
     const n = nodos[turno];
     turno = (turno + 1) % VIVAS;
 
-    const izq = Math.round(x - ANCHO / 2);
-    const arr = Math.round(y - ALTO / 2);
+    const [ancho, alto] = medida();
+    const izq = Math.round(x - ancho / 2);
+    const arr = Math.round(y - alto / 2);
     const hb = hero.getBoundingClientRect();
     const tb = titular.getBoundingClientRect();
     preparar(); // no hace nada si ya está listo
@@ -208,4 +217,76 @@ export function iniciarRastro(hero: HTMLElement, capa: HTMLElement, titular: HTM
     },
     { passive: true },
   );
+
+  /* ── Dedo: al tocar y cada 110 px de recorrido en la pantalla ──
+     La posición del inicio en la página se guarda (y se mide de nuevo al cambiar el tamaño):
+     en touchmove solo se leen el dedo y scrollY, nunca el diseño. */
+  let arriba = 0;
+  let izquierda = 0;
+  let anchoInicio = 0;
+  let altoInicio = 0;
+  const medirInicio = () => {
+    const b = hero.getBoundingClientRect();
+    arriba = b.top + scrollY;
+    izquierda = b.left + scrollX;
+    anchoInicio = b.width;
+    altoInicio = b.height;
+  };
+  medirInicio();
+  addEventListener('resize', medirInicio, { passive: true });
+
+  let dx = -1e4; // última foto, en coordenadas de la pantalla
+  let dy = -1e4;
+  const enInicio = (cx: number, cy: number) => {
+    const x = cx + scrollX - izquierda;
+    const y = cy + scrollY - arriba;
+    return x >= 0 && y >= 0 && x <= anchoInicio && y <= altoInicio ? [x, y] : null;
+  };
+
+  hero.addEventListener(
+    'touchstart',
+    (e) => {
+      if (!hero.classList.contains('on') || e.touches.length > 1) return;
+      tocado = true;
+      const t = e.touches[0];
+      dx = t.clientX;
+      dy = t.clientY;
+      if ((e.target as Element).closest('a, button')) return; // tocar un botón no suelta foto
+      const p = enInicio(t.clientX, t.clientY);
+      if (p) soltar(p[0], p[1]);
+    },
+    { passive: true },
+  );
+  hero.addEventListener(
+    'touchmove',
+    (e) => {
+      if (!hero.classList.contains('on') || e.touches.length > 1) return;
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - dx, t.clientY - dy) < PASO_DEDO) return;
+      dx = t.clientX;
+      dy = t.clientY;
+      const p = enInicio(t.clientX, t.clientY);
+      if (p) soltar(p[0], p[1]);
+    },
+    { passive: true },
+  );
+
+  /** Pasada automática: 4 fotos cruzan el titular de izquierda a derecha, una cada 170 ms. */
+  const pasada = async () => {
+    await Promise.race([Promise.all(decodificadas), new Promise((r) => setTimeout(r, 1500))]);
+    if (tocado || document.visibilityState !== 'visible') return;
+    const hb = hero.getBoundingClientRect();
+    const tb = titular.getBoundingClientRect();
+    if (hb.bottom < innerHeight * 0.5) return; // ya bajaron: no se vería
+    // Coordenadas dentro del inicio (no cambian al desplazar)
+    const x0 = tb.left - hb.left;
+    const y0 = tb.top - hb.top;
+    [0.14, 0.38, 0.62, 0.86].forEach((f, i) => {
+      setTimeout(() => {
+        if (!tocado) soltar(x0 + tb.width * f, y0 + tb.height * (i % 2 ? 0.62 : 0.38));
+      }, i * 170);
+    });
+  };
+
+  return { pasada };
 }
