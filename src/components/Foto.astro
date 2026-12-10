@@ -51,6 +51,11 @@ const etiqueta = `${tipo} ${aspecto.replace('/', ':')} · ${texto}`;
 const estilo = [relleno ? '' : `aspect-ratio:${aspecto}`, style].filter(Boolean).join(';');
 const widths = imagen ? anchos.filter((w) => w < imagen.width).concat(imagen.width) : [];
 
+// Celulares con pantalla de 3×: se pide la foto como si fuera de 2× (a esa distancia no se nota y pesa ~55 % menos).
+// "(max-width: 820px) 80vw, …" → se antepone "(max-width: 820px) and (min-resolution: 2.1dppx) calc(80vw * 2 / 3), …"
+const movil = sizes.match(/^\(max-width: 820px\) ([^,]+),/);
+const sizesFinal = movil ? `(max-width: 820px) and (min-resolution: 2.1dppx) calc(${movil[1]} * 2 / 3), ${sizes}` : sizes;
+
 // Accesibilidad: real → su alt; recuadro → "foto pendiente"; decorativa → oculta.
 const a11y: astroHTML.JSX.HTMLAttributes = decorativa
   ? { 'aria-hidden': 'true' }
@@ -71,7 +76,8 @@ const a11y: astroHTML.JSX.HTMLAttributes = decorativa
         src={imagen}
         alt={decorativa ? '' : (alt ?? dato.alt ?? texto)}
         widths={widths}
-        sizes={sizes}
+        sizes={sizesFinal}
+        quality={70}
         loading={prioridad ? 'eager' : 'lazy'}
         decoding="async"
         fetchpriority={prioridad ? 'high' : undefined}

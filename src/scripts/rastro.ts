@@ -13,10 +13,10 @@
  * al revés (1/s), así la foto y la copia del titular nunca cambian de tamaño ni de lugar.
  * Los 5 nodos se crean una sola vez y se reciclan. Las fotos se decodifican antes de usarse.
  *
- * Celular y táctil: las fotos miden 150×112 (< 820 px) y salen con el dedo: al tocar el inicio y cada
- * 110 px que recorre el dedo en la pantalla, también mientras desplaza (touchmove pasivo, sin leer el
- * diseño: la posición del inicio se guarda y se corrige con scrollY). `pasada()` suelta 4 fotos sobre
- * el titular, para que se vea aunque nadie toque.
+ * Celular y táctil: las fotos miden 150×112 (< 820 px) y salen con el dedo sobre el titular: al tocarlo y
+ * cada 110 px que recorre el dedo en la pantalla, también mientras desplaza (touchmove pasivo, sin leer el
+ * diseño: las medidas se toman al tocar y se corrigen con scrollY). Nunca bajan del último renglón, así no
+ * tapan el subtítulo. `pasada()` suelta 4 fotos sobre el titular, para que se vea aunque nadie toque.
  */
 import { EVENTO_FRASE } from './movimiento';
 
@@ -218,29 +218,31 @@ export function iniciarRastro(hero: HTMLElement, capa: HTMLElement, titular: HTM
     { passive: true },
   );
 
-  /* ── Dedo: al tocar y cada 110 px de recorrido en la pantalla ──
-     La posición del inicio en la página se guarda (y se mide de nuevo al cambiar el tamaño):
-     en touchmove solo se leen el dedo y scrollY, nunca el diseño. */
-  let arriba = 0;
+  /* ── Dedo: al tocar y cada 110 px de recorrido en la pantalla, solo sobre el titular ──
+     Al tocar se miden el inicio y el titular (una vez por toque); en touchmove solo se leen el dedo y
+     scrollY. La foto nunca baja del último renglón: así no tapa el subtítulo ni el botón. */
+  let arriba = 0; // inicio, en coordenadas de la página
   let izquierda = 0;
   let anchoInicio = 0;
-  let altoInicio = 0;
+  let tArriba = 0; // titular, dentro del inicio
+  let tAbajo = 0;
   const medirInicio = () => {
     const b = hero.getBoundingClientRect();
+    const t = titular.getBoundingClientRect();
     arriba = b.top + scrollY;
     izquierda = b.left + scrollX;
     anchoInicio = b.width;
-    altoInicio = b.height;
+    tArriba = t.top - b.top;
+    tAbajo = t.bottom - b.top;
   };
-  medirInicio();
-  addEventListener('resize', medirInicio, { passive: true });
 
   let dx = -1e4; // última foto, en coordenadas de la pantalla
   let dy = -1e4;
-  const enInicio = (cx: number, cy: number) => {
+  const enTitular = (cx: number, cy: number) => {
     const x = cx + scrollX - izquierda;
     const y = cy + scrollY - arriba;
-    return x >= 0 && y >= 0 && x <= anchoInicio && y <= altoInicio ? [x, y] : null;
+    if (x < 0 || x > anchoInicio || y < tArriba - 12 || y > tAbajo + 12) return null;
+    return [x, Math.min(y, tAbajo - medida()[1] / 2)];
   };
 
   hero.addEventListener(
@@ -248,11 +250,12 @@ export function iniciarRastro(hero: HTMLElement, capa: HTMLElement, titular: HTM
     (e) => {
       if (!hero.classList.contains('on') || e.touches.length > 1) return;
       tocado = true;
+      medirInicio();
       const t = e.touches[0];
       dx = t.clientX;
       dy = t.clientY;
       if ((e.target as Element).closest('a, button')) return; // tocar un botón no suelta foto
-      const p = enInicio(t.clientX, t.clientY);
+      const p = enTitular(t.clientX, t.clientY);
       if (p) soltar(p[0], p[1]);
     },
     { passive: true },
@@ -265,7 +268,7 @@ export function iniciarRastro(hero: HTMLElement, capa: HTMLElement, titular: HTM
       if (Math.hypot(t.clientX - dx, t.clientY - dy) < PASO_DEDO) return;
       dx = t.clientX;
       dy = t.clientY;
-      const p = enInicio(t.clientX, t.clientY);
+      const p = enTitular(t.clientX, t.clientY);
       if (p) soltar(p[0], p[1]);
     },
     { passive: true },

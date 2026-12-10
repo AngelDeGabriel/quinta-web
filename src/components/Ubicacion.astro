@@ -73,8 +73,15 @@ const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
         <text class="m-mono" x="215" y="125" text-anchor="middle">LA</text>
 
         <!-- Etiqueta -->
-        <rect class="m-placa" x="58" y="212" width="284" height="32" rx="16"></rect>
-        <text class="m-texto" x="200" y="233" text-anchor="middle">Quinta Los Almendros · Gutiérrez Zamora</text>
+        <g class="m-larga">
+          <rect class="m-placa" x="58" y="212" width="284" height="32" rx="16"></rect>
+          <text class="m-texto" x="200" y="233" text-anchor="middle">Quinta Los Almendros · Gutiérrez Zamora</text>
+        </g>
+        <!-- Celular (< 600 px): letrero corto y más grande (≥ 16 px en pantalla); la dirección ya está arriba -->
+        <g class="m-corta">
+          <rect class="m-placa" x="78" y="206" width="244" height="42" rx="21"></rect>
+          <text class="m-texto m-texto--grande" x="200" y="234" text-anchor="middle">Quinta Los Almendros</text>
+        </g>
       </svg>
     </figure>
   </div>
@@ -100,9 +107,20 @@ const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
   .m-mono { fill: var(--noche); font: 400 21px var(--serif); }
   .m-placa { fill: var(--cal); stroke: var(--linea); }
   .m-texto { fill: var(--selva); font: 500 13px var(--sans); }
+  .m-texto--grande { font-size: 21px; }
+  .m-corta { display: none; }
+  @media (max-width: 599.98px) {
+    .m-larga { display: none; }
+    .m-corta { display: inline; }
+  }
 
   @media (min-width: 820px) {
     .texto { grid-column: 1 / span 5; }
     .reticula > .mapa { grid-column: 7 / span 6; margin: 0; }
+  }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    h3 { font-size: .875rem; } /* etiqueta en mayúsculas: 14 px (excepción acordada) */
   }
 </style>

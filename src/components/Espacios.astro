@@ -29,7 +29,8 @@ import { espacios } from '../data/sitio';
           <li>
             <div class="fila" data-i={i}>
               <div class="mini-caja">
-                <Foto dato={e.foto} class="mini" sizes="96px" anchos={[200]} />
+                {/* 400: en pantallas de 3× sin él se pedía la foto original */}
+                <Foto dato={e.foto} class="mini" sizes="96px" anchos={[200, 400]} />
               </div>
               <h3 class="nom">{e.nombre}</h3>
               <p class="inf">
@@ -130,6 +131,11 @@ import { espacios } from '../data/sitio';
   #flot.vis { opacity: 1; will-change: transform, opacity; }
   #flot > :global(.foto) { opacity: 0; transition: opacity 250ms ease-out; }
   #flot > :global(.foto.ve) { opacity: 1; }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    .inf { font-size: 1rem; }
+  }
 </style>
 
 <script>

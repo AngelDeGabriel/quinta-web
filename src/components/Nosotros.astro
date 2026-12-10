@@ -84,6 +84,19 @@ const palabras = nosotros.parrafo.split(' ');
   @media (min-width: 820px) {
     .cols > :global(*) { grid-column: span 4; }
   }
+
+  /* Enlace dentro del texto: zona de toque de 44 px de alto con una capa invisible (se ve igual) */
+  .cols a { position: relative; }
+  .cols a::after {
+    content: '';
+    position: absolute;
+    inset: -13px -6px;
+  }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    .cols > div { font-size: 1rem; }
+  }
 </style>
 
 <script>

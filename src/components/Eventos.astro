@@ -7,6 +7,8 @@
  * A9 celular (clase .carru, < 820 px): el mismo carrusel con scroll-snap, ligado al deslizamiento. El panel
  * encajado queda a escala 1, nítido y con su texto; los de los lados bajan a 0.88 y se desenfocan con la
  * miniatura borrosa encima (opacidad hasta 0.9). Solo transform y opacity, en un solo cuadro por scroll.
+ * Abajo, el aviso "Deslice para ver más" (se desvanece al primer deslizamiento) y 5 puntos: marcan la fiesta
+ * encajada y, al tocarlos, llevan a ella.
  * A9 (clase .anima, la pone el script en escritorio): el panel con mouse, clic o foco se abre
  * (5 partes de 9) y los demás se angostan, como la demo, pero sin animar el ancho:
  *   - Los 5 paneles miden lo que el abierto y se enciman de izquierda a derecha; al abrir uno solo se
@@ -51,6 +53,18 @@ const minis = await Promise.all(
           </figure>
         ))
       }
+    </div>
+
+    <!-- Celular (.carru): guía del carrusel. Sin JS o con "menos movimiento" no aparece -->
+    <div class="guia" id="guia" hidden>
+      <p class="desliza" id="desliza" aria-hidden="true">Deslice para ver más <span>→</span></p>
+      <div class="puntos" role="group" aria-label="Elegir fiesta">
+        {eventos.map((e, i) => (
+          <button type="button" class:list={['punto', { act: i === 0 }]} data-i={i} aria-label={`Ver ${e.nombre}`} aria-current={i === 0 ? 'true' : undefined}>
+            <i></i>
+          </button>
+        ))}
+      </div>
     </div>
   </div>
 </section>
@@ -183,10 +197,55 @@ const minis = await Promise.all(
   .anima.mueve .p,
   .anima.mueve .cuadro { will-change: transform; }
 
+  /* ───────── A9 · Celular: guía (aviso y puntos). Cada punto se toca en 44 px; se ve de 8 px ───────── */
+  .guia {
+    display: flex;
+    flex-wrap: wrap; /* si no caben en un renglón, el aviso arriba y los puntos abajo */
+    align-items: center;
+    justify-content: flex-start; /* a la izquierda: lejos del botón flotante de WhatsApp (abajo a la derecha) */
+    column-gap: var(--esp-4);
+    margin-top: var(--esp-2);
+  }
+  .desliza {
+    margin: 0;
+    font-size: 1rem;
+    color: var(--gris);
+    transition: opacity 300ms ease-out;
+  }
+  .desliza span { display: inline-block; } /* mismo color que el texto: el dorado sobre Cal no se lee */
+  .desliza.listo { opacity: 0; }
+  .puntos { display: flex; margin-left: -18px; } /* el primer punto se alinea con el borde del texto */
+  .punto {
+    display: grid;
+    place-items: center;
+    width: var(--toque);
+    height: var(--toque);
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .punto i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--selva);
+    opacity: .3;
+    transform: scale(.75);
+    transition: opacity 200ms ease-out, transform 200ms var(--ease);
+  }
+  .punto.act i { opacity: 1; transform: none; }
+  .punto:focus-visible { outline: 2px solid var(--foco); outline-offset: -6px; border-radius: 8px; }
+
   /* ───────── A9 · Celular (.carru): el script escribe scale, opacity y translate ───────── */
   .carru.mueve .ven { will-change: transform; }
   .carru.mueve .cap { will-change: transform, opacity; }
   .carru.mueve .mini { will-change: opacity; }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    .cap small { font-size: 1rem; }
+  }
 </style>
 
 <script>
@@ -256,6 +315,22 @@ const minis = await Promise.all(
       // El último no puede llegar al inicio: encaja al final del scroll
       encajes = paneles.map((p) => Math.min(p.getBoundingClientRect().left - a - x0, max));
     };
+    // Guía: puntos ligados al panel encajado; el aviso se desvanece al primer deslizamiento
+    const guia = document.getElementById('guia');
+    const desliza = document.getElementById('desliza');
+    const puntos = [...(guia?.querySelectorAll<HTMLElement>('.punto') ?? [])];
+    let puntoActual = 0;
+    const marcarPunto = (k: number) => {
+      if (k === puntoActual) return;
+      puntoActual = k;
+      puntos.forEach((b, i) => {
+        b.classList.toggle('act', i === k);
+        if (i === k) b.setAttribute('aria-current', 'true');
+        else b.removeAttribute('aria-current');
+      });
+    };
+    puntos.forEach((b, i) => b.addEventListener('click', () => acc.scrollTo({ left: encajes[i] ?? 0, behavior: 'smooth' })));
+
     const pintarCarrusel = () => {
       if (!acc.classList.contains('carru')) return;
       // Avance f en "paneles": 2.5 = a la mitad entre el tercero y el cuarto
@@ -267,6 +342,8 @@ const minis = await Promise.all(
           break;
         }
       }
+      marcarPunto(Math.round(f));
+      if (s > 12) desliza?.classList.add('listo');
       partes.forEach((x, i) => {
         const d = Math.abs(i - f);
         const a = d < 0.02 ? 0 : Math.min(1, d); // encajado (±2 % por redondeo de píxeles): nítido
@@ -301,6 +378,7 @@ const minis = await Promise.all(
     const modo = () => {
       acc.classList.toggle('anima', escritorio.matches);
       acc.classList.toggle('carru', !escritorio.matches);
+      if (guia) guia.hidden = escritorio.matches;
       const k = Math.max(0, paneles.findIndex((x) => x.classList.contains('act')));
       paneles.forEach((x, i) => x.classList.toggle('tras', i > k));
       if (escritorio.matches) {

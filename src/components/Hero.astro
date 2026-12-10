@@ -17,7 +17,7 @@ import { inicio } from '../data/sitio';
 
 // A5: las fotos de la cinta en WebP chico (190×142 en escritorio, 150×112 en celular; nítidas en 2×)
 const fotosRastro = await Promise.all(
-  inicio.cinta.filter((f) => f.imagen).map(async (f) => (await getImage({ src: f.imagen!, width: 440, format: 'webp' })).src),
+  inicio.cinta.filter((f) => f.imagen).map(async (f) => (await getImage({ src: f.imagen!, width: 440, format: 'webp', quality: 70 })).src),
 );
 
 const [r1, r2] = inicio.renglones;
@@ -243,11 +243,6 @@ const frase = inicio.frases[0];
   }
   .lado,
   .hero__accion { position: relative; z-index: 3; }
-  /* Celular: los textos van bajo el titular, donde también pasa el dedo; la foto los tapa un momento
-     en lugar de dejar texto oscuro sobre la foto (el botón sigue encima) */
-  @media (max-width: 819.98px) {
-    .lado { z-index: 1; }
-  }
   .cinta__pausa { z-index: 3; }
   .rastro :global(.rastro__f) {
     position: absolute;
@@ -322,6 +317,11 @@ const frase = inicio.frases[0];
     .lado.izq { grid-column: 1 / span 2; text-align: left; }
     .lado.der { grid-column: 11 / span 2; justify-self: end; text-align: right; }
     .hero__accion { grid-column: 1 / -1; grid-row: 2; justify-self: center; order: 0; }
+  }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    .lado { font-size: 1rem; }
   }
 </style>
 

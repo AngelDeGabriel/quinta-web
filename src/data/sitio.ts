@@ -81,6 +81,7 @@ export const menu = [
   { texto: 'Paquetes', href: '#paquetes' },
   { texto: 'Espacios', href: '#espacios' },
   { texto: 'Preguntas', href: '#preguntas' },
+  { texto: 'Cómo llegar', href: '#ubicacion' },
 ];
 
 /* ───────── 2 · Inicio ───────── */
@@ -130,12 +131,13 @@ export const lugar = {
 export const marco = {
   titulo: 'Un lugar para celebrar juntos',
   video: {
-    texto: 'Recorrido por el salón, 8–12 s sin audio (en celular, foto de respaldo)',
+    texto: 'Recorrido por el salón, 12 s sin audio (foto de respaldo)',
     aspecto: '16/9',
     ...foto('marco/video-respaldo', 'Recorrido por el salón: techo de flores blancas y cientos de focos colgantes'),
   } satisfies FotoDato,
-  /** Video de 12 s sin audio, en public/. Solo en escritorio y sin "menos movimiento". */
-  videoSrc: '/video/recorrido-salon.mp4',
+  /** Video de 12 s sin audio, en public/. Sin "menos movimiento", ahorro de datos ni equipo débil. */
+  videoSrc: '/video/recorrido-salon.mp4', // escritorio: 1280×720, 3.8 MB
+  videoSrcMovil: '/video/recorrido-salon-540.mp4', // < 820 px: 960×540 a 1 Mbps, 1.45 MB
   lema: 'De la ceremonia en el jardín al último baile en la pista.',
 };
 
