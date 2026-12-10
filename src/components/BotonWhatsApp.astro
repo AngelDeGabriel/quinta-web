@@ -70,6 +70,11 @@ const href = enlaceWhatsApp(paquete);
           boton.classList.toggle('visible', !e.isIntersecting && e.boundingClientRect.top < 0);
         }).observe(inicio);
       }
+      // Plan gratuito de Netlify: su sello "Powered by Netlify" (iframe#nl-badge-frame) se monta
+      // tarde abajo a la derecha y tapaba este botón. Mientras exista, el botón sube (--sello).
+      const marcarSello = () => document.documentElement.classList.toggle('con-sello', !!document.getElementById('nl-badge-frame'));
+      marcarSello();
+      new MutationObserver(marcarSello).observe(document.body, { childList: true });
     </script>
   )
 }
@@ -78,7 +83,7 @@ const href = enlaceWhatsApp(paquete);
   .wa-flotante {
     position: fixed;
     right: 16px;
-    bottom: max(16px, env(safe-area-inset-bottom));
+    bottom: calc(max(16px, env(safe-area-inset-bottom)) + var(--sello, 0px));
     z-index: 30;
     display: none;
     place-items: center;
@@ -93,6 +98,7 @@ const href = enlaceWhatsApp(paquete);
     transform: translateY(12px);
     transition: opacity 250ms ease-out, transform 450ms var(--ease), visibility 0s linear 250ms;
   }
+  :global(html.con-sello) { --sello: 76px; } /* arriba del sello de Netlify, con el mismo margen */
   .wa-flotante svg { width: 28px; height: 28px; }
   .wa-flotante.visible {
     opacity: 1;
