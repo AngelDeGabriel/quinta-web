@@ -6,8 +6,9 @@
  * A12:
  *   - "Los Almendros" gigante sube letra por letra (800 ms, 45 ms entre letras) al entrar, una vez.
  *     El lector lee la copia completa (.sr-only); las letras van con aria-hidden.
- *   - Banda dorada en bucle (22 s) y sello que gira (16 s), solo transform. Se pausan fuera de pantalla,
- *     con la pestaña oculta y con el botón de pausa (WCAG 2.2.2: un botón para los dos).
+ *   - Banda dorada en bucle (22 s) y sello que gira (16 s; en celular, de 88 px junto al botón), solo
+ *     transform. Se pausan fuera de pantalla, con la pestaña oculta y con el botón de pausa
+ *     (WCAG 2.2.2: un botón para los dos).
  */
 import BotonWhatsApp from './BotonWhatsApp.astro';
 import BotonPausa from './BotonPausa.astro';
@@ -21,15 +22,17 @@ const banda = ['Consultar fecha', 'Bodas', 'XV años'];
   <div class="wrap cierre">
     <h2 class="rv">{pie.titulo}</h2>
     <p>{pie.texto}</p>
-    <BotonWhatsApp texto="Consultar disponibilidad" />
+    <div class="accion">
+      <BotonWhatsApp texto="Consultar disponibilidad" />
 
-    <svg class="sello" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
-      <defs>
-        <path id="circ" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"></path>
-      </defs>
-      <text class="sello__aro"><textPath href="#circ">{pie.sello}</textPath></text>
-      <text class="sello__mono" x="50" y="59" text-anchor="middle">{monograma}</text>
-    </svg>
+      <svg class="sello" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        <defs>
+          <path id="circ" d="M50 50 m-38 0 a38 38 0 1 1 76 0 a38 38 0 1 1 -76 0"></path>
+        </defs>
+        <text class="sello__aro"><textPath href="#circ">{pie.sello}</textPath></text>
+        <text class="sello__mono" x="50" y="59" text-anchor="middle">{monograma}</text>
+      </svg>
+    </div>
   </div>
 
   <p class="gigante" id="gig">
@@ -61,12 +64,18 @@ const banda = ['Consultar fecha', 'Bodas', 'XV años'];
   h2 { max-width: 14ch; font-size: clamp(2.75rem, 7vw, 6rem); }
   .cierre > p { color: var(--gris-claro); margin-bottom: var(--esp-6); }
 
+  /* Celular: el sello (88 px) gira a la derecha del botón; escritorio: arriba a la derecha */
+  .accion {
+    display: flex;
+    flex-wrap: wrap; /* pantallas muy angostas: el sello baja de renglón, el botón no se encoge */
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+  }
+  .accion > :global(*) { flex: none; }
   .sello {
-    display: none;
-    position: absolute;
-    right: var(--margen);
-    top: var(--sec);
-    width: clamp(110px, 12vw, 160px);
+    flex: none;
+    width: 88px;
     aspect-ratio: 1;
     pointer-events: none;
   }
@@ -108,7 +117,13 @@ const banda = ['Consultar fecha', 'Bodas', 'XV años'];
   .pie p { margin: 0; }
 
   @media (min-width: 820px) {
-    .sello { display: block; }
+    .accion { display: block; }
+    .sello {
+      position: absolute;
+      right: var(--margen);
+      top: var(--sec);
+      width: clamp(110px, 12vw, 160px);
+    }
   }
 
   /* ───────── A12 · Con movimiento ───────── */
