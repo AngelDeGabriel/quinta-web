@@ -29,7 +29,8 @@ import { espacios } from '../data/sitio';
           <li>
             <div class="fila" data-i={i}>
               <div class="mini-caja">
-                <Foto dato={e.foto} class="mini" sizes="96px" anchos={[200]} />
+                {/* 400: en pantallas de 3× sin él se pedía la foto original */}
+                <Foto dato={e.foto} class="mini" sizes="96px" anchos={[200, 400]} />
               </div>
               <h3 class="nom">{e.nombre}</h3>
               <p class="inf">
