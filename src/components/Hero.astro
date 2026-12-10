@@ -318,6 +318,11 @@ const frase = inicio.frases[0];
     .lado.der { grid-column: 11 / span 2; justify-self: end; text-align: right; }
     .hero__accion { grid-column: 1 / -1; grid-row: 2; justify-self: center; order: 0; }
   }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    .lado { font-size: 1rem; }
+  }
 </style>
 
 <script>

@@ -138,6 +138,11 @@ import { precio } from '../lib/whatsapp';
   @media (min-width: 820px) {
     .pq { grid-column: span 4; }
   }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    .pq__resumen, .pq__lista, .desde { font-size: 1rem; }
+  }
 </style>
 
 <script>

@@ -184,3 +184,12 @@ p, li, summary, figcaption, blockquote { max-width: var(--medida); }
 @media print {
   .js .rv { opacity: 1 !important; transform: none !important; filter: none !important; }
 }
+
+/* ───────── Celular y tableta (< 820 px): letra de 16 px en textos y botones ─────────
+   Excepción acordada: etiquetas en mayúsculas (RECOMENDADO, DIRECCIÓN, VISITAS) a 14 px.
+   Escritorio no cambia. Cada componente sube sus textos chicos con la misma media. */
+@media (max-width: 819.98px) {
+  :root { --t-chico: 1rem; }
+  .btn { font-size: 1rem; }
+  .etiqueta { font-size: .875rem; }
+}

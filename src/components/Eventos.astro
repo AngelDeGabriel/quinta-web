@@ -187,6 +187,11 @@ const minis = await Promise.all(
   .carru.mueve .ven { will-change: transform; }
   .carru.mueve .cap { will-change: transform, opacity; }
   .carru.mueve .mini { will-change: opacity; }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    .cap small { font-size: 1rem; }
+  }
 </style>
 
 <script>

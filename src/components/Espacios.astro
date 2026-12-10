@@ -130,6 +130,11 @@ import { espacios } from '../data/sitio';
   #flot.vis { opacity: 1; will-change: transform, opacity; }
   #flot > :global(.foto) { opacity: 0; transition: opacity 250ms ease-out; }
   #flot > :global(.foto.ve) { opacity: 1; }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    .inf { font-size: 1rem; }
+  }
 </style>
 
 <script>

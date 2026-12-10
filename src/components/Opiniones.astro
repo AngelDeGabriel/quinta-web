@@ -112,6 +112,11 @@ import { opiniones } from '../data/sitio';
     .baraja .cabeza { position: static; grid-column: 1 / span 5; }
     .baraja .mazo { grid-column: 6 / span 7; margin: 0; }
   }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    figcaption { font-size: 1rem; }
+  }
 </style>
 
 <script>

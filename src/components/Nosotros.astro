@@ -84,6 +84,11 @@ const palabras = nosotros.parrafo.split(' ');
   @media (min-width: 820px) {
     .cols > :global(*) { grid-column: span 4; }
   }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    .cols > div { font-size: 1rem; }
+  }
 </style>
 
 <script>

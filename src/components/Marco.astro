@@ -298,6 +298,11 @@ const estilo = ([izq, ancho]: number[], aspecto: string) => `left:${izq}%;--w:${
     .sf { width: calc(var(--w) * 1.9vw); }
     .pie { font-size: 11px; left: 8px; bottom: 6px; }
   }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    .lema, .galt a { font-size: 1rem; }
+  }
 </style>
 
 <script>

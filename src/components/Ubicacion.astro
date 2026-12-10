@@ -105,4 +105,9 @@ const maps = `https://www.google.com/maps/search/?api=1&query=${encodeURICompone
     .texto { grid-column: 1 / span 5; }
     .reticula > .mapa { grid-column: 7 / span 6; margin: 0; }
   }
+
+  /* Celular: letra de 16 px (fila 5 de la revisión UX) */
+  @media (max-width: 819.98px) {
+    h3 { font-size: .875rem; } /* etiqueta en mayúsculas: 14 px (excepción acordada) */
+  }
 </style>
