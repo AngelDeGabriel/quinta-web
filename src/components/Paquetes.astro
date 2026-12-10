@@ -3,7 +3,9 @@
  * 7 · Paquetes. 3 niveles; "Celebración" destacado. Cada botón manda el paquete en el mensaje.
  *
  * A10 · Escalera: en escritorio, al entrar cada tarjeta empieza 70 px × su número más abajo (0, 70, 140 px)
- * y se alinean con el scroll (fórmula de la demo). En celular, "menos movimiento" o sin JS: alineadas y quietas.
+ * y se alinean con el scroll (fórmula de la demo). En celular, escalera vertical: cada tarjeta, al entrar
+ * por abajo, sube de 70 px a 0 con la misma curva, así la de abajo siempre va más atrasada.
+ * Con "menos movimiento" o sin JS: alineadas y quietas.
  * Hover (o toque): Esencial y Todo incluido se pintan de Selva como la demo. El fondo es una capa que aparece
  * con opacity; el color del texto cambia con una transición de color (única excepción, solo al pasar el mouse).
  * Celebración no cambia: sigue siendo la única con anillo dorado, etiqueta y botón dorado.
@@ -130,10 +132,11 @@ import { precio } from '../lib/whatsapp';
   .desde { font: 500 .875rem var(--sans); }
   .pq :global(.pq__boton) { width: 100%; }
 
+  /* A10: will-change solo con la sección en pantalla */
+  .paq.mueve .pq { will-change: transform; }
+
   @media (min-width: 820px) {
     .pq { grid-column: span 4; }
-    /* A10: will-change solo con la sección en pantalla */
-    .paq.mueve .pq { will-change: transform; }
   }
 </style>
 
@@ -148,19 +151,17 @@ import { precio } from '../lib/whatsapp';
     const escritorio = matchMedia('(min-width: 820px)');
     let previo: string[] = [];
 
+    const curva = (v: number) => 1 - Math.pow(1 - limitar(v), 2);
+
     alScroll(seccion, ({ alto: h }) => {
-      // Celular: apiladas sin escalera
-      if (!escritorio.matches) {
-        if (previo.length) {
-          tarjetas.forEach((t) => (t.style.transform = ''));
-          previo = [];
-        }
-        return;
-      }
       const r = rejilla.getBoundingClientRect();
-      const t = 1 - Math.pow(1 - limitar((h - r.top) / (h * 0.7)), 2);
+      const t = curva((h - r.top) / (h * 0.7));
       tarjetas.forEach((el, i) => {
-        const y = ((1 - t) * i * 70).toFixed(1);
+        // Celular: cada tarjeta por su cuenta, desde que asoma hasta 60 % de la pantalla. Su lugar sale de
+        // offsetTop (sin el transform), así lo que mueve no cambia la cuenta.
+        const y = escritorio.matches
+          ? ((1 - t) * i * 70).toFixed(1)
+          : ((1 - curva((h - (r.top + el.offsetTop - rejilla.offsetTop)) / (h * 0.6))) * 70).toFixed(1);
         if (y !== previo[i]) {
           previo[i] = y;
           el.style.transform = `translate3d(0, ${y}px, 0)`;
